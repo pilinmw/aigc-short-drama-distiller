@@ -1,4 +1,6 @@
-# Viral Drama Capsules Master Index (`5 Major Sectors × 2 Capsules = 10 Archetypes`)
+# Viral Drama Capsules Master Index (`v0.3` · `5 Major Sectors × 2 Capsules = 10 Empirical Archetypes`)
+
+All 10 capsules are calibrated against anonymized multi-sector empirical telemetry ([../references/empirical-corpus-telemetry.json](../references/empirical-corpus-telemetry.json): `20` full-length transcripts / `45,073` spoken clauses / `398,777` CJK chars, zero copyrighted titles/entities/quotes) and specify a full **15-Episode Beat-by-Beat & Paywall Hook Schedule** (`Ep 3` Free-Trial Cliffhanger, `Ep 6` First Paywall Climax, `Ep 10` Mid-Paywall Reversal, `~1,000` spoken lines via 5-Act Relay).
 
 Select one primary capsule (or fuse two complementary capsules across sectors) based on the user's target audience channel, visual modality, and desired emotional payoff:
 

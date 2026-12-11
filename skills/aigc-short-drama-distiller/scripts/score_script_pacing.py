@@ -166,12 +166,32 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Score AIGC short-drama script pacing & viral retention hooks.")
     parser.add_argument("--input", required=True, help="Path to generated script (.md or .txt).")
     parser.add_argument("--min-score", type=int, default=80, help="Minimum passing score (default: 80).")
+    parser.add_argument(
+        "--full-drama",
+        action="store_true",
+        help="Enforce full-length 15-episode transcript scale (>= 900 spoken clauses & >= 6,800 CJK chars).",
+    )
+    parser.add_argument("--min-lines", type=int, default=900, help="Min spoken clauses when --full-drama is set.")
+    parser.add_argument("--min-chars", type=int, default=6800, help="Min CJK chars when --full-drama is set.")
     args = parser.parse_args()
 
     text = Path(args.input).read_text(encoding="utf-8", errors="replace")
     report = score_script(text)
+    cjk_total = len(re.findall(r"[\u4e00-\u9fff]", text))
+    report.setdefault("telemetry", {})["total_cjk_chars"] = cjk_total
     report["pass_threshold"] = args.min_score
-    report["status"] = "PASS" if report.get("total_score", 0) >= args.min_score else "FAIL"
+
+    scale_failures = []
+    if args.full_drama:
+        clauses = report.get("telemetry", {}).get("spoken_clause_count", 0)
+        if clauses < args.min_lines:
+            scale_failures.append(f"Full-drama line scale insufficient: {clauses} < {args.min_lines} required lines.")
+        if cjk_total < args.min_chars:
+            scale_failures.append(f"Full-drama char scale insufficient: {cjk_total} < {args.min_chars} required CJK chars.")
+    report["scale_failures"] = scale_failures
+    report["status"] = (
+        "PASS" if (report.get("total_score", 0) >= args.min_score and not scale_failures) else "FAIL"
+    )
     print(json.dumps(report, ensure_ascii=False, indent=2))
     sys.exit(0 if report["status"] == "PASS" else 1)
 
