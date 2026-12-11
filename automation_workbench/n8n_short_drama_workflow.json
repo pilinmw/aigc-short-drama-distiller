@@ -1,0 +1,141 @@
+{
+  "name": "AIGC短剧多AI分工自动化流水线 (40-50岁家长里短 · 三闸门版)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "feishu-short-drama-start",
+        "responseMode": "onReceived"
+      },
+      "id": "node-feishu-trigger",
+      "name": "1. 飞书多维表格触发 (选题/对标TXT)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [200, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8788/api/run-pipeline",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ project: $json.project || 'midlife_banquet_awakening', capsule: $json.capsule || 'ungrateful-kin-midlife-awakening' }) }}"
+      },
+      "id": "node-skill-distiller",
+      "name": "2. 编剧大脑 (Skills胶囊爆款化 + 反洗稿&节奏门禁)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [480, 300]
+    },
+    {
+      "parameters": {
+        "resume": "webhook",
+        "options": {
+          "webhookSuffix": "approve-gate1-script"
+        }
+      },
+      "id": "node-gate1-wait",
+      "name": "⏸️ 人工闸门1：飞书勾选【剧本确认通过】",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [760, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://ark.cn-beijing.volces.com/api/v3/images/generations",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: 'doubao-seedream-3-0-t2i', prompt: $json.visual_prompt + '，三视图定妆照，竖屏9:16，写实中国家庭质感', size: '1024x1792' }) }}"
+      },
+      "id": "node-seedream-assets",
+      "name": "3. 美术生图AI (即梦Seedream/Flux批量出角色&场景定妆图)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1040, 300]
+    },
+    {
+      "parameters": {
+        "resume": "webhook",
+        "options": {
+          "webhookSuffix": "approve-gate2-assets"
+        }
+      },
+      "id": "node-gate2-wait",
+      "name": "⏸️ 人工闸门2：飞书勾选【锁定角色场景定妆】",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [1320, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{ $json.video_engine_route }}",
+              "operation": "contains",
+              "value2": "精跑档"
+            }
+          ]
+        }
+      },
+      "id": "node-route-tier",
+      "name": "4. 智能成本分流 (前3集黄金钩子 vs 后12集常规戏)",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [1600, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://ark.cn-beijing.volces.com/api/v3/contents/generations/tasks",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: 'doubao-seedance-1-0-pro', content: [{ type: 'text', text: $json.self_contained_15s_video_prompt }] }) }}"
+      },
+      "id": "node-flagship-video",
+      "name": "5A. 精跑视频AI (即梦Seedance / 可灵API 锁脸直出)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1900, 180]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8788/api/export-csv?project=midlife_banquet_awakening"
+      },
+      "id": "node-bilibili-csv",
+      "name": "5B. 走量通道：写回飞书表格一键投喂B站AI视频 + 导出剪映草稿",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1900, 420]
+    }
+  ],
+  "connections": {
+    "1. 飞书多维表格触发 (选题/对标TXT)": {
+      "main": [[{ "node": "2. 编剧大脑 (Skills胶囊爆款化 + 反洗稿&节奏门禁)", "type": "main", "index": 0 }]]
+    },
+    "2. 编剧大脑 (Skills胶囊爆款化 + 反洗稿&节奏门禁)": {
+      "main": [[{ "node": "⏸️ 人工闸门1：飞书勾选【剧本确认通过】", "type": "main", "index": 0 }]]
+    },
+    "⏸️ 人工闸门1：飞书勾选【剧本确认通过】": {
+      "main": [[{ "node": "3. 美术生图AI (即梦Seedream/Flux批量出角色&场景定妆图)", "type": "main", "index": 0 }]]
+    },
+    "3. 美术生图AI (即梦Seedream/Flux批量出角色&场景定妆图)": {
+      "main": [[{ "node": "⏸️ 人工闸门2：飞书勾选【锁定角色场景定妆】", "type": "main", "index": 0 }]]
+    },
+    "⏸️ 人工闸门2：飞书勾选【锁定角色场景定妆】": {
+      "main": [[{ "node": "4. 智能成本分流 (前3集黄金钩子 vs 后12集常规戏)", "type": "main", "index": 0 }]]
+    },
+    "4. 智能成本分流 (前3集黄金钩子 vs 后12集常规戏)": {
+      "main": [
+        [{ "node": "5A. 精跑视频AI (即梦Seedance / 可灵API 锁脸直出)", "type": "main", "index": 0 }],
+        [{ "node": "5B. 走量通道：写回飞书表格一键投喂B站AI视频 + 导出剪映草稿", "type": "main", "index": 0 }]
+      ]
+    }
+  }
+}
