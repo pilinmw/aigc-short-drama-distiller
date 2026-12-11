@@ -16,6 +16,8 @@ Select one primary capsule (or fuse two complementary capsules across sectors) b
 | **板块四**<br>3D国漫仙侠修真与退宗逆袭 | [guardian-quits-sect-shield-collapses.md](./guardian-quits-sect-shield-collapses.md) | 低调守阵柱石被当闲人裁撤 + 凡物即镇宗母器 + 离宗后大阵崩塌 | `3d-guoman × comfyui`<br>`2d-anime × jimeng-seedance` |
 | **板块五**<br>重生预判反杀与年代搞钱 | [double-rebirth-fate-swap-trap.md](./double-rebirth-fate-swap-trap.md) | 双重生识破抢牌 + 微笑让出藏雷金饭碗 + 双线对照组爆雷反杀 | `live-action × kling`<br>`2d-anime × jimeng-seedance` |
 | **板块五**<br>重生预判反杀与年代搞钱 | [era-turning-point-craft-empire.md](./era-turning-point-craft-empire.md) | 年代风口硬核手艺改良 + 品控反制恶性价格战 + 带动工友致富 | `live-action × kling` |
+| **板块六**<br>40-50岁家长里短与女性成长 | [ungrateful-kin-midlife-awakening.md](./ungrateful-kin-midlife-awakening.md) | 半生托举白眼狼被嫌弃 + 收回养老房卡体面抽身 + 手艺绽放第二春 | `live-action × kling` / B站15s流 |
+| **板块六**<br>40-50岁家长里短与女性成长 | [midlife-marriage-craft-independence.md](./midlife-marriage-craft-independence.md) | 识破假离婚净身骗局 + 《民法典》取证追回财产 + 非遗手艺合作社翻身 | `live-action × kling` / B站15s流 |
 
 ---
 
