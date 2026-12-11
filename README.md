@@ -1,24 +1,28 @@
-# AIGC Short-Drama Distiller (`aigc-short-drama-distiller`)
+# AIGC Short-Drama Distiller (`aigc-short-drama-distiller` v0.2)
 
-> **Clean-Room Viral Micro-Drama Feature Distiller, 2026 NRTA-Compliant Script Generator & Multi-Engine Storyboard Compiler**
+> **Clean-Room Viral Micro-Drama Feature Distiller (5 Major Sectors × 10 Capsules), 2026 NRTA-Compliant Script Generator, Pacing Scorer & Multi-Engine Storyboard Compiler**
 
 Under the 2026 *Micro-Drama Management Measures* (《微短剧发展管理办法》) and platform anti-homogenization audits, naive 1:1 plot cloning (**换皮复刻 / 洗稿套壳**)—such as swapping character names or replacing an "empty parachute pack" with an "empty scuba tank" while copying the event chain—triggers filing rejection and takedowns.
 
 **`aigc-short-drama-distiller`** implements a **Clean-Room Dual-Stage Pipeline** packaged as an Agent Skill (`SKILL.md`) + Antigravity Plugin (`plugin.json`):
 
 1. **Stage 0 — Noisy ASR Transcript Profiler (`profile_asr_transcript.py`)**: Automatically splits concatenated multi-drama `.txt` dumps via lexical Jaccard divergence, measures acoustic subtitle cadence (`median chars/line`, `≤12-char ratio`), and clusters ASR homophone entity drift.
-2. **Stage 1 — Clean-Room Viral DNA Capsule Distillation**: Strips 100% of surface nouns, settings, props, and literal phrasing from source transcripts, preserving only mathematical & dramatic invariants:
-   - Relational Asymmetry Matrix (`1 + N + 1 + 1` differentiated blind spots)
-   - Extreme Resource Contrast (`≥ 10^5 : 1`) & *"Remembers Micro-Habits Yet Dismisses Survival Plea"* mechanics
-   - Normalized 5-Act Timeline (`p: 0.00 -> 1.00`) & `DE_SCAPEGOAT` anti-excuse operators
-3. **Clean-Room Anti-Plagiarism & Compliance Firewall (`cleanroom_compliance_audit.py`)**: Blocks global/sliding-window `4-gram` overlap (`< 0.03` / `< 0.12`), zero-tolerance source entity leakage, and 2026 NRTA compliance redlines (vigilante violence, glorified self-harm, celebrity face/voice cloning, missing AIGC disclosure).
-4. **Stage 2 — Orthogonal Worldview Remapping & Multi-Engine Storyboard Compilation**: Compiles scripts into locked **3-View Asset Bibles** and native prompts across **3 Visual Modalities × 3 Downstream Engines**:
+2. **Stage 1 — 5-Sector × 10-Capsule Viral DNA Library (`capsules/INDEX.md`)**: Strips 100% of surface nouns, settings, props, and literal phrasing, preserving mathematical & dramatic invariants across **5 major monetization sectors (2 capsules per sector)**:
+   - **板块一 · 女频清醒断离与灵契清算**: `asymmetric-betrayal-sober-exit` | `spirit-contract-recall-elder-coda`
+   - **板块二 · 男频末日囤货与系统倍率反杀**: `doomsday-fortress-resource-inversion` | `multiplier-system-silent-tycoon`
+   - **板块三 · 规则怪谈与民俗百工禁忌悬疑**: `corrupted-rules-cognitive-breakout` | `folklore-craft-taboo-retribution`
+   - **板块四 · 3D国漫仙侠修真与守阵退宗逆袭**: `shattered-meridian-ancient-inheritance` | `guardian-quits-sect-shield-collapses`
+   - **板块五 · 双重生换牌反杀与年代实业搞钱**: `double-rebirth-fate-swap-trap` | `era-turning-point-craft-empire`
+3. **Three-Gate Verification Firewall**:
+   - **Anti-Plagiarism & NRTA 2026 Firewall (`cleanroom_compliance_audit.py`)**: Blocks global/local `4-gram` overlap (`< 0.03` / `< 0.12`), banned source entity leaks, and 2026 compliance redlines (vigilante killing, glorified self-harm, celebrity face/voice cloning, missing AIGC watermark).
+   - **Viral Pacing & Golden 3s Hook Scorer (`score_script_pacing.py`)**: Scores scripts `0–100` on 3-second conflict/numeric hook density, `6–11` char vertical subtitle cadence, speaker turn velocity, and episode-end cliffhangers (`PASS >= 80/100`).
+4. **Stage 2 — Multi-Engine Storyboard Compilation (2+ Complete Productions per Track)**:
 
-| Visual Modality (`--modality`) | Recommended Engine (`--engine`) | Output Format |
+| Visual Modality (`--modality`) | Downstream Engine (`--engine`) | Benchmark Productions in `productions/` |
 | :--- | :--- | :--- |
-| **`2d-anime`** (AI 2D 国风动态漫) | **`jimeng-seedance`** (即梦 / Seedance 2.0) | `@定妆图` multi-reference binding + split-panel warm/cold contrast + native Chinese temporal motion (`0-2s -> 2-5s`) |
-| **`live-action`** (AI 真人质感短剧) | **`kling`** (可灵 Kling `Elements`) | 100% synthetic non-celebrity actor cards + `Elements` binding + `85mm` micro-expression acting + `Negative Prompt` |
-| **`3d-guoman`** (AI 3D 国漫 / UE5风) | **`comfyui`** (ComfyUI 自动化工业流) | Batch-ready `storyboard_manifest.json` (`Flux.1 + PuLID` keyframe $\rightarrow$ `Wan2.2 I2V` camera motion $\rightarrow$ `IndexTTS` emotion vector) |
+| **`2d-anime`** (AI 2D 国风动态漫) | **`jimeng-seedance`** (即梦 / Seedance 2.0) | 1. `qingnang_herb_spirit` (医道灵契召回 · 94分)<br>2. `polar_shelter_rules` (零下70度末日囤货×红字规则 · 90分) |
+| **`3d-guoman`** (AI 3D 国漫 / UE5风) | **`comfyui`** (`Flux+PuLID -> Wan2.2 -> IndexTTS`) | 1. `qingnang_herb_spirit` (`04_storyboard_3d_comfyui_manifest.json`)<br>2. `sect_array_master` (仙侠镇魔司卸印退宗 · 93分 + JSON 清单) |
+| **`live-action`** (AI 真人质感短剧) | **`kling`** (可灵 Kling `Elements` 85mm流) | 1. `rebirth_fate_swap` (现代商战双重生换牌 · 91分)<br>2. `era_1992_precision` (1992年代精密车床逆袭 · 90分)<br>3. `qingnang_herb_spirit` (古装写实数字演员版) |
 
 ---
 
@@ -26,68 +30,40 @@ Under the 2026 *Micro-Drama Management Measures* (《微短剧发展管理办法
 
 ```text
 aigc-short-drama-distiller/
-├── plugin.json                                           # Antigravity Plugin manifest
+├── plugin.json                                           # Antigravity Plugin manifest (v0.2.0)
 ├── README.md
 ├── LICENSE
 ├── skills/
 │   └── aigc-short-drama-distiller/
-│       ├── SKILL.md                                      # Main workflow & Modality × Engine router
+│       ├── SKILL.md                                      # Main workflow, 5-sector router & 3-gate SOP
 │       ├── scripts/
 │       │   ├── profile_asr_transcript.py                 # Multi-drama ASR splitter & cadence analyzer
 │       │   ├── cleanroom_compliance_audit.py             # Sliding-window 4-gram & 2026 NRTA redline firewall
-│       │   └── run_self_test.py                          # Positive + adversarial self-test suite
+│       │   ├── score_script_pacing.py                    # 0-100 viral 3s hook & subtitle cadence scorer
+│       │   └── run_self_test.py                          # 6-stage positive + adversarial regression suite
 │       ├── references/
 │       │   ├── engine-modality-adapters.md               # 2D/3D/Live-Action × Jimeng/Kling/ComfyUI specs
 │       │   ├── viral-capsule-schema.md                   # Desensitization rules & orthogonal domain matrix
 │       │   └── nrta-2026-compliance-redlines.md          # 2026 filing & value-orientation safety valves
-│       ├── capsules/                                     # Clean-Room distilled viral DNA capsules (zero source text)
-│       │   ├── asymmetric-betrayal-sober-exit.md
-│       │   └── spirit-contract-recall-elder-coda.md
+│       ├── capsules/                                     # 10 Clean-Room capsules across 5 major sectors
+│       │   ├── INDEX.md                                  # Master routing matrix & hybrid fusion formulas
+│       │   └── *.md                                      # 10 zero-source-text viral DNA capsules
 │       └── examples/
-│           └── multi-target-demo-ep1.md                  # Side-by-side 3-target compilation reference
-└── productions/
-    └── qingnang_herb_spirit/                             # Complete Clean-Room sample IP: 《青囊药灵：封炉三刻》
-        ├── 01_script_and_bible.md
-        ├── 02_storyboard_2d_jimeng_seedance.md
-        ├── 03_storyboard_liveaction_kling.md
-        └── 04_storyboard_3d_comfyui_manifest.json
+│           └── multi-target-demo-ep1.md
+└── productions/                                          # 5 full Clean-Room benchmark productions (all >=90/100)
+    ├── qingnang_herb_spirit/                             # 板块一：东方医道灵契 (2D即梦 + 真人可灵 + 3D ComfyUI)
+    ├── polar_shelter_rules/                              # 板块二×三：末日安全屋×红字规则怪谈 (2D即梦)
+    ├── sect_array_master/                                # 板块四：仙侠守阵退宗大阵崩塌 (3D国漫 ComfyUI JSON)
+    ├── rebirth_fate_swap/                                # 板块五A：现代商战双重生换牌反杀 (AI真人可灵)
+    └── era_1992_precision/                               # 板块五B：1992年代精密机床实业逆袭 (AI真人可灵)
 ```
 
 ---
 
-## Quick Start & Self-Test
-
-### 1. Mount as an Agent Skill (Antigravity / Claude Code / Cursor)
-Add to `.agents/skills.json` (or copy `skills/aigc-short-drama-distiller` into `.agents/skills/`):
-
-```json
-{
-  "entries": [
-    { "path": "aigc-short-drama-distiller/skills" }
-  ]
-}
-```
-
-Example prompts:
-- *"把这个爆款短剧 `.txt` 台词本清洗并蒸馏成一枚净室特征胶囊"*
-- *"用 `#spirit-contract-recall-elder-coda` 胶囊写一部非遗匠心/国风仙侠原创短剧，按 `2d-anime × jimeng-seedance` 出定妆卡和前 3 集分镜"*
-- *"帮我审计这篇剧本有没有洗稿痕迹或 2026 微短剧备案风险"*
-
-### 2. Run CLI Tools & Adversarial Self-Tests
+## Quick Verification
 
 ```bash
-# Run the 4-stage positive & adversarial firewall self-test suite:
 python3 skills/aigc-short-drama-distiller/scripts/run_self_test.py
-
-# Profile & auto-split a noisy ASR short-drama transcript:
-python3 skills/aigc-short-drama-distiller/scripts/profile_asr_transcript.py \
-  --input /path/to/raw_asr.txt \
-  --out-json ./profile_report.json
-
-# Audit a candidate script against source transcripts & 2026 NRTA redlines:
-python3 skills/aigc-short-drama-distiller/scripts/cleanroom_compliance_audit.py \
-  --candidate ./productions/qingnang_herb_spirit/01_script_and_bible.md \
-  --mode script
 ```
 
 ---

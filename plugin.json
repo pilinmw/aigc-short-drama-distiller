@@ -1,8 +1,8 @@
 {
   "name": "aigc-short-drama-distiller",
   "displayName": "AIGC Short-Drama Distiller & Multi-Engine Compiler",
-  "version": "0.1.0",
-  "description": "Clean-room viral short-drama feature distiller, 2026 NRTA-compliant cross-genre script generator, anti-plagiarism firewall, and multi-engine AIGC storyboard compiler (2D动态漫 / 3D国漫 / AI真人 × 即梦Seedance / 可灵Kling / ComfyUI).",
+  "version": "0.2.0",
+  "description": "Clean-room viral short-drama feature distiller (10 capsules across 5 major sectors), 2026 NRTA-compliant cross-genre script generator, viral pacing scorer, and multi-engine AIGC storyboard compiler (2D动态漫 / 3D国漫 / AI真人 × 即梦Seedance / 可灵Kling / ComfyUI).",
   "author": {
     "name": "Yang Lingxiao"
   },
