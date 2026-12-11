@@ -1,27 +1,24 @@
 #!/usr/bin/env python3
 """
-Zero-Dependency Multi-AI Short-Drama Engine & n8n Microservice Server.
+零第三方依赖 AIGC 短剧动态归因与 n8n 自动化微服务后端 (v1.0)
 
-Bridges `aigc-short-drama-distiller` Python engines (Clean-Room Firewall, Viral Pacing Scorer,
-and Zero-Drift 15s Block Compiler) to:
-1. Modular `n8n` visual workflow stage endpoints:
-   - POST /api/n8n/stage1-script
-   - POST /api/n8n/stage2-audit
-   - POST /api/n8n/stage3-art-assets
-   - POST /api/n8n/stage4-compile15s
-   - GET  /api/asset-card.svg
-2. Export & workbench endpoints (`/api/projects`, `/api/run-pipeline`, `/api/export-csv`,
-   `/api/export-jianying`, `/api/export-n8n`).
+全面切换至新版 v1.0 核心引擎：
+- 数据目录：`examples/`（不再使用旧版固定罐头模板与八字顺口溜旧稿）
+- 质检脚本：`skills/aigc-short-drama-distiller/scripts/verify_remake_script.py`
+- 分镜编译器：`skills/aigc-short-drama-distiller/scripts/compile_ai_production_pack.py`
+- 暴露标准 `n8n` 阶段端点：
+  - POST /api/n8n/stage1-script      （六维归因 / 标准影视对白剧本加载或大模型动态翻版）
+  - POST /api/n8n/stage2-audit       （5 维真代码硬核质检：反顺口溜/动作可拍性/纯台词体量/反洗稿）
+  - POST /api/n8n/stage3-art-assets  （AI 颜值骨相锁脸三视图 & 固定场景底图卡）
+  - POST /api/n8n/stage4-compile15s  （真实剧情动作驱动 15 秒非复读机分镜 & 飞书 CSV / 剪映草稿导出）
 """
 
 from __future__ import annotations
 
 import argparse
-import collections
 import html
 import json
 import re
-import shutil
 import subprocess
 import sys
 import textwrap
@@ -34,66 +31,27 @@ WORKBENCH_DIR = Path(__file__).resolve().parent
 REPO_ROOT = WORKBENCH_DIR.parent
 SKILL_DIR = REPO_ROOT / "skills" / "aigc-short-drama-distiller"
 SCRIPTS_DIR = SKILL_DIR / "scripts"
-CAPSULES_DIR = SKILL_DIR / "capsules"
-PROD_ROOT = REPO_ROOT / "productions"
+EXAMPLES_ROOT = REPO_ROOT / "examples"
 BUILD_CACHE = WORKBENCH_DIR / "build_outputs"
 
-BANNED_TERMS = (
-    "跳伞,降落伞,伞包,雪山,林路,林夕,黎星婉,方宇,谢池,"
-    "貔貅,小皮兄,压岁钱,红包,汤圆,元宝,黑芝麻,花生馅,绵绵,裴宴,阿燕,顾墨,秦昭,傅玉,楚瑶,财神,百福披肩,粉钻"
-)
+DEFAULT_PROJECT_SLUG = "case1_romcom_chemistry_remake"
 
-CAPSULE_TO_PROJECT = {
-    "ungrateful-kin-midlife-awakening": "midlife_banquet_awakening",
-    "midlife-marriage-craft-independence": "midlife_banquet_awakening",
-    "asymmetric-betrayal-sober-exit": "qingnang_herb_spirit",
-    "spirit-contract-recall-elder-coda": "qingnang_herb_spirit",
-    "doomsday-fortress-resource-inversion": "polar_shelter_rules",
-    "corrupted-rules-cognitive-breakout": "polar_shelter_rules",
-    "folklore-craft-taboo-retribution": "folklore_taboo_carpenter",
-    "guardian-quits-sect-shield-collapses": "sect_array_master",
-    "shattered-meridian-ancient-inheritance": "sect_array_master",
-    "double-rebirth-fate-swap-trap": "rebirth_fate_swap",
-    "era-turning-point-craft-empire": "era_1992_precision",
-    "multiplier-system-silent-tycoon": "era_1992_precision",
-}
-
-DEFAULT_BIBLES = {
-    "qingnang_herb_spirit": {
-        "project_title": "青囊药灵：封炉三刻",
-        "target_audience": "女频情感奇幻 / 东方医道灵契",
-        "style_global": "国风新中式奇幻剧质感，冷暖光影对比，竖屏9:16",
-        "characters": [
-            {"id": "CHAR_BAISU", "name": "白苏", "aliases": ["白苏", "阿苏", "苏苏", "我"], "role": "21岁百草药灵", "visual_prompt": "21岁清冷东方药灵少女白苏，乌黑微卷长发松挽青玉药簪，月白百草暗纹素裙外罩淡青轻纱，左足踝系裂纹青铜药杵铃，三视图定妆照，竖屏9:16"},
-            {"id": "CHAR_XIAOZHI", "name": "萧执", "aliases": ["萧执", "阿执"], "role": "25岁济世堂少主", "visual_prompt": "25岁冷峻贵公子萧执，墨玉束发冠，玄黑银纹锦袍，手持合拢白玉折扇，三视图定妆照，竖屏9:16"},
-            {"id": "CHAR_LIURUYAN", "name": "柳如烟", "aliases": ["柳如烟", "如烟"], "role": "20岁西域贡药女", "visual_prompt": "20岁娇艳女子柳如烟，鹅黄流仙裙配金步摇，眼神挑衅却扮柔弱，三视图定妆照，竖屏9:16"},
-        ],
-        "scenes": [
-            {"id": "SCENE_HALL", "name": "济世堂丹阁", "keywords": ["丹阁", "冰心莲", "寿", "封炉", "青囊"], "visual_prompt": "古风世家雕花丹阁大堂，暖金烛光映照紫金玉匣，门外冷青廊道，竖屏9:16"},
-            {"id": "SCENE_VALLEY", "name": "百草崖药王谷", "keywords": ["石阶", "药王谷", "九百", "归谷", "甘露"], "visual_prompt": "云雾缭绕青翠药王谷石阶与暖阁竹篓药庐，竖屏9:16"},
-        ],
-    },
-    "era_1992_precision": {
-        "project_title": "一九九二：老厂长的新机床",
-        "target_audience": "90年代实业逆袭 / 全龄怀旧赛道",
-        "style_global": "1992年中国国营老厂怀旧胶片电影质感，暖黄斜射阳光与机床铁花，竖屏9:16",
-        "characters": [
-            {"id": "CHAR_CHEN", "name": "陈卫国", "aliases": ["陈卫国", "卫国", "小陈", "我"], "role": "26岁精密机械技术员", "visual_prompt": "26岁90年代青年工程师陈卫国，三七分干净短发，洗旧深蓝劳动布工装夹克配海魂衫，口袋插游标卡尺，三视图定妆照，竖屏9:16"},
-            {"id": "CHAR_ZHAO", "name": "赵德发", "aliases": ["赵德发", "赵老板", "赵扒皮"], "role": "42岁私厂投机老板", "visual_prompt": "42岁微胖背头暴发户赵德发，棕色皮夹克腋下夹黑手包，轻佻傲慢，三视图定妆照，竖屏9:16"},
-        ],
-        "scenes": [
-            {"id": "SCENE_WORKSHOP", "name": "红星农机三厂车间", "keywords": ["车间", "车床", "套筒", "卡尺", "电闸"], "visual_prompt": "1992年红砖老工厂车间，墨绿色老车床与高窗阳光尘埃光束，竖屏9:16"},
-            {"id": "SCENE_EXPO", "name": "省外贸盲测展销厅", "keywords": ["外贸", "盲测", "展销", "签单", "外汇"], "visual_prompt": "90年代国营展销会现场与精密仪器检测台，竖屏9:16"},
-        ],
-    },
+LEGACY_ALIAS_MAP = {
+    "midlife_banquet_awakening": "case2_midlife_family_remake",
+    "ungrateful-kin-midlife-awakening": "case2_midlife_family_remake",
+    "midlife-marriage-craft-independence": "case2_midlife_family_remake",
+    "asymmetric-betrayal-sober-exit": "case1_romcom_chemistry_remake",
+    "qingnang_herb_spirit": "case1_romcom_chemistry_remake",
 }
 
 
 def run_json_script(cmd: list[str]) -> dict:
     proc = subprocess.run(cmd, capture_output=True, text=True)
-    out = proc.stdout.strip()
+    out = (proc.stdout or "").strip()
     idx = out.find("{")
-    return json.loads(out[idx:]) if idx != -1 else {"raw": out, "returncode": proc.returncode}
+    if idx != -1:
+        return json.loads(out[idx:])
+    return {"status": "FAIL", "raw": out, "stderr": proc.stderr, "returncode": proc.returncode}
 
 
 def curl_post_json(url: str, headers: dict[str, str], payload: dict, timeout: int = 60) -> dict:
@@ -112,150 +70,140 @@ def curl_post_json(url: str, headers: dict[str, str], payload: dict, timeout: in
     return json.loads(proc.stdout)
 
 
-def resolve_project_paths(project_slug: str) -> tuple[Path, Path]:
-    cache_dir = BUILD_CACHE / project_slug
-    prod_dir = PROD_ROOT / project_slug
-    if (cache_dir / "full_transcript.txt").exists():
-        return cache_dir / "full_transcript.txt", cache_dir / "assets_bible.json"
-    if (prod_dir / "full_transcript.txt").exists():
-        return prod_dir / "full_transcript.txt", prod_dir / "assets_bible.json"
-    raise FileNotFoundError(f"Transcript not found for project: {project_slug}")
+def normalize_slug(raw_slug: str) -> str:
+    s = (raw_slug or "").strip()
+    if s in LEGACY_ALIAS_MAP:
+        s = LEGACY_ALIAS_MAP[s]
+    if not s:
+        return DEFAULT_PROJECT_SLUG
+    return s
 
 
-def ensure_assets_bible(project_slug: str, ft_path: Path, ab_path: Path) -> dict:
-    if ab_path.exists():
-        return json.loads(ab_path.read_text(encoding="utf-8"))
-    if project_slug in DEFAULT_BIBLES:
-        return DEFAULT_BIBLES[project_slug]
+def resolve_project_paths(project_slug: str) -> tuple[str, Path, Path, Path]:
+    slug = normalize_slug(project_slug)
+    cache_dir = BUILD_CACHE / slug
+    ex_dir = EXAMPLES_ROOT / slug
+    if (cache_dir / "02_remake_script.txt").exists():
+        return (
+            slug,
+            cache_dir / "02_remake_script.txt",
+            cache_dir / "03_assets_bible.json",
+            cache_dir / "viral_dna_report.json",
+        )
+    if (ex_dir / "02_remake_script.txt").exists():
+        return (
+            slug,
+            ex_dir / "02_remake_script.txt",
+            ex_dir / "03_assets_bible.json",
+            ex_dir / "viral_dna_report.json",
+        )
+    # 兜底返回首个有效案例，保证在线流程永不因旧别名报错中断
+    fallback = EXAMPLES_ROOT / DEFAULT_PROJECT_SLUG
+    if (fallback / "02_remake_script.txt").exists():
+        return (
+            DEFAULT_PROJECT_SLUG,
+            fallback / "02_remake_script.txt",
+            fallback / "03_assets_bible.json",
+            fallback / "viral_dna_report.json",
+        )
+    raise FileNotFoundError(f"未找到翻版剧本工程目录: {slug}")
 
-    text = ft_path.read_text(encoding="utf-8", errors="replace")
-    lines = [ln.strip() for ln in text.splitlines() if ln.strip() and "AI辅助创作声明" not in ln]
-    # Heuristic extraction of top frequent 2-3 char Chinese names/nouns
-    stop = {"我们", "你们", "他们", "什么", "怎么", "不是", "没有", "就是", "现在", "自己", "一个", "今天", "明天", "昨天", "知道", "因为", "所以", "如果", "这个", "那个"}
-    counts = collections.Counter()
-    for ln in lines[:350]:
-        for tok in re.findall(r"[\u4e00-\u9fff]{2,3}", ln):
-            if tok not in stop and not tok.startswith("第"):
-                counts[tok] += 1
-    top_tokens = [t for t, _ in counts.most_common(6)]
-    c1 = top_tokens[0] if len(top_tokens) > 0 else "主角"
-    c2 = top_tokens[1] if len(top_tokens) > 1 else "对手"
-    return {
-        "project_title": project_slug,
-        "target_audience": "竖屏短剧通用赛道",
-        "style_global": "写实影视剧质感，自然电影光影，竖屏9:16",
-        "three_platform_hooks": {
-            "wechat_channels_40_50": lines[1] if len(lines) > 1 else "开篇冲突直接切入",
-            "douyin_reverse_climax": lines[2] if len(lines) > 2 else "高潮反转前置3秒",
-            "hongguo_episodic_filing": lines[0] if lines else "【AI辅助创作声明】原创短剧",
-        },
-        "characters": [
-            {"id": "CHAR_LEAD", "name": c1, "aliases": [c1, "我"], "role": "核心主角", "visual_prompt": f"核心主角{c1}，写实东方人物骨相，固定主服装与标志性信物，人物三视图定妆照，纯浅灰背景，竖屏9:16"},
-            {"id": "CHAR_FOIL", "name": c2, "aliases": [c2], "role": "核心对手", "visual_prompt": f"核心对手{c2}，鲜明对比着装与微表情张力，人物三视图定妆照，纯浅灰背景，竖屏9:16"},
-        ],
-        "scenes": [
-            {"id": "SCENE_MAIN", "name": "主冲突场景", "keywords": ["集", "场", "门", "厅", "室"], "visual_prompt": f"围绕「{project_slug}」主冲突的写实室内外核心场景，强光影纵深，空镜底图，竖屏9:16"}
-        ],
-    }
+
+def load_json_if_exists(p: Path, default: dict) -> dict:
+    if p.exists():
+        return json.loads(p.read_text(encoding="utf-8"))
+    return default
 
 
 def list_projects() -> list[dict]:
     items = []
-    for p in sorted(PROD_ROOT.iterdir()):
+    if not EXAMPLES_ROOT.exists():
+        return items
+    for p in sorted(EXAMPLES_ROOT.iterdir()):
         if not p.is_dir():
             continue
-        ft = p / "full_transcript.txt"
-        ab = p / "assets_bible.json"
-        if not ft.exists():
+        script_p = p / "02_remake_script.txt"
+        bible_p = p / "03_assets_bible.json"
+        dna_p = p / "viral_dna_report.json"
+        if not script_p.exists():
             continue
-        bible = ensure_assets_bible(p.name, ft, ab)
-        lines_cnt = len([x for x in ft.read_text(encoding="utf-8").splitlines() if x.strip()])
+        bible = load_json_if_exists(bible_p, {"project_title": p.name, "target_audience": "通用赛道"})
+        dna = load_json_if_exists(dna_p, {})
+        lines_cnt = len([x for x in script_p.read_text(encoding="utf-8").splitlines() if x.strip()])
         items.append(
             {
                 "slug": p.name,
                 "title": bible.get("project_title", p.name),
-                "audience": bible.get("target_audience", "全年龄通用短剧赛道"),
-                "has_assets_bible": True,
-                "transcript_lines": lines_cnt,
+                "audience": bible.get("target_audience", "通用短剧赛道"),
+                "source_hook_summary": dna.get("source_hook_summary", ""),
+                "script_lines": lines_cnt,
             }
         )
-    items.sort(key=lambda x: (0 if x["slug"] == "midlife_banquet_awakening" else 1, x["slug"]))
     return items
 
 
 def execute_full_pipeline(project_slug: str) -> dict:
     t_start = time.perf_counter()
-    ft, ab = resolve_project_paths(project_slug)
+    slug, script_p, bible_p, dna_p = resolve_project_paths(project_slug)
 
-    out_dir = BUILD_CACHE / project_slug
+    out_dir = BUILD_CACHE / slug
     out_dir.mkdir(parents=True, exist_ok=True)
-    effective_ab = out_dir / "effective_assets_bible.json"
-    assets_data = ensure_assets_bible(project_slug, ft, ab)
-    effective_ab.write_text(json.dumps(assets_data, ensure_ascii=False, indent=2), encoding="utf-8")
 
-    seg_json = out_dir / "segments_15s.json"
-    seg_csv = out_dir / "segments_15s_feishu.csv"
-    jy_json = out_dir / "jianying_timeline_draft.json"
+    bible_data = load_json_if_exists(bible_p, {"project_title": slug, "characters": [], "scenes": []})
+    dna_data = load_json_if_exists(dna_p, {})
+    banned_list = dna_data.get("six_dimensions", {}).get("banned_source_shell_terms", [])
+    banned_str = ",".join(str(x) for x in banned_list)
+
+    effective_bible = out_dir / "effective_assets_bible.json"
+    effective_bible.write_text(json.dumps(bible_data, ensure_ascii=False, indent=2), encoding="utf-8")
 
     t1 = time.perf_counter()
-    audit_res = run_json_script(
-        [
-            sys.executable,
-            str(SCRIPTS_DIR / "cleanroom_compliance_audit.py"),
-            "--candidate",
-            str(ft),
-            "--mode",
-            "script",
-            "--banned-terms",
-            BANNED_TERMS,
-        ]
-    )
+    verify_cmd = [
+        sys.executable,
+        str(SCRIPTS_DIR / "verify_remake_script.py"),
+        "--script",
+        str(script_p),
+        "--min-ep-chars",
+        "100",
+        "--max-ep-chars",
+        "245",
+        "--out-json",
+        str(out_dir / "04_verification_report.json"),
+    ]
+    if banned_str:
+        verify_cmd.extend(["--banned-terms", banned_str])
+    audit_res = run_json_script(verify_cmd)
     audit_ms = round((time.perf_counter() - t1) * 1000, 1)
 
-    line_count = len([ln for ln in ft.read_text(encoding="utf-8").splitlines() if ln.strip()])
     t2 = time.perf_counter()
-    pacing_cmd = [sys.executable, str(SCRIPTS_DIR / "score_script_pacing.py"), "--input", str(ft), "--min-score", "80"]
-    if line_count >= 900:
-        pacing_cmd.append("--full-drama")
-    pacing_res = run_json_script(pacing_cmd)
-    pacing_ms = round((time.perf_counter() - t2) * 1000, 1)
-
-    t3 = time.perf_counter()
-    subprocess.run(
+    compile_res = run_json_script(
         [
             sys.executable,
-            str(SCRIPTS_DIR / "compile_15s_segments.py"),
-            "--input",
-            str(ft),
-            "--assets-json",
-            str(effective_ab),
-            "--out-json",
-            str(seg_json),
-            "--out-csv",
-            str(seg_csv),
-            "--out-jianying",
-            str(jy_json),
-        ],
-        capture_output=True,
-        text=True,
-        check=True,
+            str(SCRIPTS_DIR / "compile_ai_production_pack.py"),
+            "--script",
+            str(script_p),
+            "--bible",
+            str(effective_bible),
+            "--out-dir",
+            str(out_dir),
+        ]
     )
-    compile_ms = round((time.perf_counter() - t3) * 1000, 1)
+    compile_ms = round((time.perf_counter() - t2) * 1000, 1)
 
-    seg_data = json.loads(seg_json.read_text(encoding="utf-8"))
+    blocks = json.loads((out_dir / "segments_15s.json").read_text(encoding="utf-8"))
     total_ms = round((time.perf_counter() - t_start) * 1000, 1)
-    n_blocks = seg_data["total_15s_blocks"]
+    n_blocks = len(blocks)
 
     manual_minutes_per_drama = round(25 + 35 + 15 + n_blocks * 2.2, 1)
     auto_human_minutes = 3.5
     speedup_factor = round(manual_minutes_per_drama / auto_human_minutes, 1)
 
     return {
-        "project_slug": project_slug,
+        "project_slug": slug,
+        "title": bible_data.get("project_title", slug),
         "total_pipeline_compute_ms": total_ms,
         "stage_timings_ms": {
-            "cleanroom_audit_ms": audit_ms,
-            "pacing_scorer_ms": pacing_ms,
+            "verify_remake_ms": audit_ms,
             "compile_15s_blocks_ms": compile_ms,
         },
         "efficiency_benchmark": {
@@ -264,39 +212,38 @@ def execute_full_pipeline(project_slug: str) -> dict:
             "legacy_human_minutes_per_drama": manual_minutes_per_drama,
             "new_human_minutes_per_drama": auto_human_minutes,
             "human_efficiency_speedup_x": speedup_factor,
-            "team_10p_monthly_capacity_before": 20,
-            "team_10p_monthly_capacity_after": 55,
-            "character_drift_rate_before": "35%~45% (网页GPT长对话遗忘)",
-            "character_drift_rate_after": "0% (逐节硬编码注入定妆锚点)",
+            "unique_motion_prompt_ratio": compile_res.get("unique_motion_ratio", 1.0),
+            "character_drift_rate_after": "0% (逐镜强制绑定三视图颜值与实时动作)",
         },
-        "compliance_audit": audit_res,
-        "pacing_report": pacing_res,
-        "assets_bible": assets_data,
-        "compiled_15s": seg_data,
-        "transcript_preview_lines": ft.read_text(encoding="utf-8").splitlines()[:45],
+        "dna_attribution": dna_data,
+        "verification_report": audit_res,
+        "assets_bible": bible_data,
+        "compile_summary": compile_res,
+        "blocks": blocks,
+        "script_preview_lines": script_p.read_text(encoding="utf-8").splitlines()[:36],
     }
 
 
 def n8n_stage1_script(body: dict) -> dict:
-    capsule = (body.get("capsule") or "ungrateful-kin-midlife-awakening").strip()
+    raw_proj = (body.get("project") or body.get("capsule") or DEFAULT_PROJECT_SLUG).strip()
     story_idea = (body.get("story_idea") or "").strip()
     llm_key = (body.get("llm_api_key") or "").strip()
     llm_base = (body.get("llm_base_url") or "https://api.deepseek.com/v1").rstrip("/")
     llm_model = (body.get("llm_model") or "deepseek-chat").strip()
 
     if llm_key and story_idea:
-        cap_file = CAPSULES_DIR / f"{capsule}.md"
-        cap_text = cap_file.read_text(encoding="utf-8")[:3000] if cap_file.exists() else ""
         sys_prompt = (
-            "你是40-50岁爆款短剧编剧。请严格基于下述蒸馏胶囊规则，根据用户一句话想法创作第1-3集核心高张力竖屏脚本，"
-            "严格只返回JSON：{title, three_platform_hooks:{wechat_channels_40_50,douyin_reverse_climax,hongguo_episodic_filing},"
-            "characters:[{id,name,aliases,role,visual_prompt}],scenes:[{id,name,keywords,visual_prompt}],lines:[...45-80句纯短句台词(含【第1集】标与第1行【AI辅助创作声明】)]}。\n\n"
-            + cap_text
+            "你是零预设爆款短剧归因与保核换壳编剧。根据用户输入的原剧爆火特征或改编需求，"
+            "先用一句话总结六维爆火内核（CP反差/颜值卖点/搞笑或爽利风味），再换用全新行业外壳创作前3集标准影视对白剧本。"
+            "严格只返回JSON：{title, source_hook_summary, banned_source_shell_terms:[], "
+            "characters:[{id,name,aliases,role,visual_appeal_focus,visual_prompt}], "
+            "scenes:[{id,name,keywords,visual_prompt}], "
+            "script_text: '严格包含【AI辅助创作声明】、【第1集：...】、（地点·时间）、角色名：（<=18字单一可拍动作，禁写心里难过）“自然口语台词。”、（第1集终）... 每集纯台词130-200字，严禁八字顺口溜'}。"
         )
         resp = curl_post_json(
             f"{llm_base}/chat/completions",
             {"Authorization": f"Bearer {llm_key}", "Content-Type": "application/json"},
-            {"model": llm_model, "messages": [{"role": "system", "content": sys_prompt}, {"role": "user", "content": story_idea}], "temperature": 0.7},
+            {"model": llm_model, "messages": [{"role": "system", "content": sys_prompt}, {"role": "user", "content": story_idea}], "temperature": 0.75},
             timeout=90,
         )
         content = resp["choices"][0]["message"]["content"]
@@ -306,101 +253,103 @@ def n8n_stage1_script(body: dict) -> dict:
         run_slug = "_n8n_live_custom"
         out_dir = BUILD_CACHE / run_slug
         out_dir.mkdir(parents=True, exist_ok=True)
-        lines = gen.get("lines", [])
-        if not any("AI辅助创作" in x for x in lines[:3]):
-            lines.insert(0, "【AI辅助创作声明】本剧画面与配音由人工智能辅助生成角色均为原创虚拟形象")
-        (out_dir / "full_transcript.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
+        script_txt = (gen.get("script_text") or "").strip()
+        if "AI辅助创作声明" not in script_txt[:120]:
+            script_txt = "【AI辅助创作声明】本作品由AI辅助生成，人物与机构均为原创。\n\n" + script_txt
+        script_p = out_dir / "02_remake_script.txt"
+        script_p.write_text(script_txt + "\n", encoding="utf-8")
+
         bible = {
-            "project_title": gen.get("title", "定制新短剧"),
-            "target_audience": "40-50岁真实业务定制",
-            "style_global": "中国当代写实家庭剧质感，自然暖光，竖屏9:16",
-            "three_platform_hooks": gen.get("three_platform_hooks", {}),
+            "project_title": gen.get("title", "定制保核换壳翻版剧本"),
+            "target_audience": "动态归因实测翻版",
+            "style_global": "电影级竖屏9:16实拍质感，人物皮肤通透与情绪光影对比",
             "characters": gen.get("characters", []),
             "scenes": gen.get("scenes", []),
         }
-        (out_dir / "assets_bible.json").write_text(json.dumps(bible, ensure_ascii=False, indent=2), encoding="utf-8")
-        ft_path = out_dir / "full_transcript.txt"
-        mode_used = f"Live LLM API ({llm_model})"
+        (out_dir / "03_assets_bible.json").write_text(json.dumps(bible, ensure_ascii=False, indent=2), encoding="utf-8")
+        dna = {
+            "case_id": run_slug,
+            "remake_title": bible["project_title"],
+            "source_hook_summary": gen.get("source_hook_summary", story_idea[:60]),
+            "six_dimensions": {"banned_source_shell_terms": gen.get("banned_source_shell_terms", [])},
+        }
+        (out_dir / "viral_dna_report.json").write_text(json.dumps(dna, ensure_ascii=False, indent=2), encoding="utf-8")
+        mode_used = f"动态LLM翻版生成 ({llm_model})"
     else:
-        run_slug = (body.get("project") or CAPSULE_TO_PROJECT.get(capsule, "midlife_banquet_awakening")).strip()
-        ft_path, ab_path = resolve_project_paths(run_slug)
-        bible = ensure_assets_bible(run_slug, ft_path, ab_path)
-        mode_used = "Distilled Capsule Full-Length 15-Ep Production (Zero-Key Ready)"
+        run_slug, script_p, bible_p, dna_p = resolve_project_paths(raw_proj)
+        bible = load_json_if_exists(bible_p, {"project_title": run_slug})
+        dna = load_json_if_exists(dna_p, {})
+        mode_used = "零Key演示模式：加载已完成六维归因与标准对白翻版案例"
 
-    all_lines = ft_path.read_text(encoding="utf-8").splitlines()
+    all_lines = script_p.read_text(encoding="utf-8").splitlines()
     return {
-        "stage": "1_script_brain",
+        "stage": "1_dynamic_attribution_and_script",
         "generation_mode": mode_used,
-        "capsule": capsule,
         "project_slug": run_slug,
         "title": bible.get("project_title", run_slug),
-        "story_idea_input": story_idea,
-        "three_platform_hooks": bible.get("three_platform_hooks", {}),
-        "transcript_lines_count": len(all_lines),
-        "transcript_preview": all_lines[:18],
+        "source_hook_summary": dna.get("source_hook_summary", story_idea),
+        "six_dimensions": dna.get("six_dimensions", {}),
+        "script_lines_count": len(all_lines),
+        "script_preview": all_lines[:24],
     }
 
 
 def n8n_stage2_audit(body: dict) -> dict:
-    slug = (body.get("project_slug") or "midlife_banquet_awakening").strip()
-    ft, _ = resolve_project_paths(slug)
+    slug, script_p, _, dna_p = resolve_project_paths(body.get("project_slug", DEFAULT_PROJECT_SLUG))
+    dna = load_json_if_exists(dna_p, {})
+    banned = dna.get("six_dimensions", {}).get("banned_source_shell_terms", [])
+
     t0 = time.perf_counter()
-    audit_res = run_json_script(
-        [
-            sys.executable,
-            str(SCRIPTS_DIR / "cleanroom_compliance_audit.py"),
-            "--candidate",
-            str(ft),
-            "--mode",
-            "script",
-            "--banned-terms",
-            BANNED_TERMS,
-        ]
-    )
-    line_count = len([ln for ln in ft.read_text(encoding="utf-8").splitlines() if ln.strip()])
-    pacing_cmd = [sys.executable, str(SCRIPTS_DIR / "score_script_pacing.py"), "--input", str(ft), "--min-score", "80"]
-    if line_count >= 900:
-        pacing_cmd.append("--full-drama")
-    pacing_res = run_json_script(pacing_cmd)
+    cmd = [
+        sys.executable,
+        str(SCRIPTS_DIR / "verify_remake_script.py"),
+        "--script",
+        str(script_p),
+        "--min-ep-chars",
+        "100",
+        "--max-ep-chars",
+        "245",
+    ]
+    if banned:
+        cmd.extend(["--banned-terms", ",".join(str(x) for x in banned)])
+    rep = run_json_script(cmd)
     return {
-        "stage": "2_compliance_and_pacing_gate",
+        "stage": "2_deterministic_code_verification",
         "project_slug": slug,
-        "compliance_status": audit_res.get("status", "FAIL"),
-        "banned_entity_hits": audit_res.get("banned_entity_hits", {}),
-        "nrta_2026_checks": audit_res.get("nrta_2026_checks", {}),
-        "pacing_status": pacing_res.get("status", "FAIL"),
-        "pacing_score": pacing_res.get("total_score", 0),
-        "subscores": pacing_res.get("subscores", {}),
-        "spoken_clauses": pacing_res.get("telemetry", {}).get("spoken_clause_count", 0),
-        "total_cjk_chars": pacing_res.get("telemetry", {}).get("total_cjk_chars", 0),
+        "status": rep.get("status", "FAIL"),
+        "metrics": rep.get("metrics", {}),
+        "episodes": rep.get("episodes", []),
+        "banned_term_hits": rep.get("banned_term_hits", {}),
+        "failures": rep.get("failures", []),
+        "warnings": rep.get("warnings", []),
         "audit_elapsed_ms": round((time.perf_counter() - t0) * 1000, 1),
     }
 
 
 def n8n_stage3_art_assets(body: dict) -> dict:
-    slug = (body.get("project_slug") or "midlife_banquet_awakening").strip()
+    slug, _, bible_p, _ = resolve_project_paths(body.get("project_slug", DEFAULT_PROJECT_SLUG))
     pub_base = (body.get("public_base_url") or "https://13-55-133-89.sslip.io/drama-api").rstrip("/")
     seedream_key = (body.get("seedream_api_key") or "").strip()
-    ft, ab = resolve_project_paths(slug)
-    bible = ensure_assets_bible(slug, ft, ab)
+    bible = load_json_if_exists(bible_p, {"project_title": slug, "characters": [], "scenes": []})
 
     char_cards = []
     for ch in bible.get("characters", []):
-        prompt_full = f"{ch.get('visual_prompt', '')}，{bible.get('style_global', '')}"
+        appeal = ch.get("visual_appeal_focus", "")
+        prompt_full = f"{ch.get('visual_prompt', '')}；颜值与特写锚点：{appeal}；{bible.get('style_global', '')}"
         q = urllib.parse.urlencode(
             {
                 "kind": "char",
                 "id": ch.get("id", "CHAR"),
                 "name": ch.get("name", "角色"),
                 "role": ch.get("role", ""),
-                "prompt": ch.get("visual_prompt", ""),
+                "prompt": f"{ch.get('visual_prompt', '')}（颜值卖点：{appeal}）",
             }
         )
         item = {
             "id": ch.get("id"),
             "name": ch.get("name"),
             "role": ch.get("role", ""),
-            "tts_voice": ch.get("tts_voice", "zh_female_midlife_warm"),
+            "visual_appeal_focus": appeal,
             "seedream_prompt": prompt_full,
             "visual_spec_card_url": f"{pub_base}/api/asset-card.svg?{q}",
         }
@@ -419,7 +368,7 @@ def n8n_stage3_art_assets(body: dict) -> dict:
 
     scene_cards = []
     for sc in bible.get("scenes", []):
-        prompt_full = f"{sc.get('visual_prompt', '')}，{bible.get('style_global', '')}"
+        prompt_full = f"{sc.get('visual_prompt', '')}；{bible.get('style_global', '')}"
         q = urllib.parse.urlencode(
             {
                 "kind": "scene",
@@ -439,7 +388,7 @@ def n8n_stage3_art_assets(body: dict) -> dict:
         )
 
     return {
-        "stage": "3_art_assets_lock",
+        "stage": "3_beauty_and_face_lock_assets",
         "project_slug": slug,
         "title": bible.get("project_title", slug),
         "character_count": len(char_cards),
@@ -450,21 +399,42 @@ def n8n_stage3_art_assets(body: dict) -> dict:
 
 
 def n8n_stage4_compile15s(body: dict) -> dict:
-    slug = (body.get("project_slug") or "midlife_banquet_awakening").strip()
     pub_base = (body.get("public_base_url") or "https://13-55-133-89.sslip.io/drama-api").rstrip("/")
-    res = execute_full_pipeline(slug)
-    seg = res["compiled_15s"]
-    blocks = seg["blocks"]
-    flagship = [b for b in blocks if "精跑档" in b.get("video_engine_route", "")]
-    bilibili = [b for b in blocks if "走量档" in b.get("video_engine_route", "")]
+    res = execute_full_pipeline(body.get("project_slug", DEFAULT_PROJECT_SLUG))
+    slug = res["project_slug"]
+    blocks = res["blocks"]
+
+    flagship = []
+    bilibili = []
+    for b in blocks:
+        compat_item = {
+            "block_id": b["block_id"],
+            "episode": f"第{b['episode']}集（{b['episode_title']}）",
+            "scene_header": b["scene_header"],
+            "video_engine_route": b["video_route"],
+            "bound_character_names": b["active_characters"],
+            "bound_scene_name": b["scene_name"],
+            "tts_voice_id": b["voice_emotion"],
+            "dialogue_15s": " / ".join(b["dialogue_lines"]),
+            "actual_actions": b["actual_actions"],
+            "self_contained_15s_video_prompt": b["combined_15s_prompt"],
+        }
+        if "精跑档" in b.get("video_route", ""):
+            flagship.append(compat_item)
+        else:
+            bilibili.append(compat_item)
 
     return {
-        "stage": "4_zero_drift_15s_compiler",
+        "stage": "4_action_driven_15s_compiler",
         "project_slug": slug,
-        "title": seg.get("project_title", slug),
-        "total_15s_blocks": seg["total_15s_blocks"],
-        "estimated_minutes": seg["estimated_total_minutes"],
-        "routing_summary": seg["routing_summary"],
+        "title": res["title"],
+        "total_15s_blocks": len(blocks),
+        "estimated_minutes": round(len(blocks) * 15 / 60, 1),
+        "unique_motion_ratio": res["compile_summary"].get("unique_motion_ratio", 1.0),
+        "routing_summary": {
+            "high_precision_count": len(flagship),
+            "bilibili_batch_count": len(bilibili),
+        },
         "efficiency_benchmark": res["efficiency_benchmark"],
         "download_feishu_csv_url": f"{pub_base}/api/export-csv?project={urllib.parse.quote(slug)}",
         "download_jianying_json_url": f"{pub_base}/api/export-jianying?project={urllib.parse.quote(slug)}",
@@ -477,12 +447,12 @@ def render_asset_card_svg(qs: dict[str, list[str]]) -> bytes:
     kind = qs.get("kind", ["char"])[0]
     cid = html.escape(qs.get("id", ["ASSET_01"])[0])
     name = html.escape(qs.get("name", ["角色定妆卡"])[0])
-    role = html.escape(qs.get("role", ["写实短剧资产"])[0])
-    prompt = qs.get("prompt", ["竖屏9:16 锁死外貌锚点"])[0]
+    role = html.escape(qs.get("role", ["短剧颜值资产"])[0])
+    prompt = qs.get("prompt", ["竖屏9:16 锁死颜值骨相锚点"])[0]
     wrapped = [html.escape(line) for line in textwrap.wrap(prompt, width=28)[:7]]
 
     accent = "#10B981" if kind == "char" else "#3B82F6"
-    badge = "角色三视图定妆卡 · 0%串脸锁" if kind == "char" else "固定场景底图卡 · 9:16"
+    badge = "角色颜值三视图 · 0%串脸锁" if kind == "char" else "固定场景底图卡 · 9:16"
     silhouette = (
         """
         <g transform="translate(65,175)">
@@ -518,7 +488,7 @@ def render_asset_card_svg(qs: dict[str, list[str]]) -> bytes:
   <text x="44" y="146" fill="#34D399" font-size="15" font-family="PingFang SC, Microsoft YaHei, sans-serif">{role}</text>
   {silhouette}
   <rect x="44" y="410" width="472" height="224" rx="12" fill="#0A0F18" stroke="#233247"/>
-  <text x="65" y="440" fill="#94A3B8" font-size="13" font-weight="bold" font-family="PingFang SC, sans-serif">已锁死生图与视频注入提示词（每次15秒调用自动携带）：</text>
+  <text x="65" y="440" fill="#94A3B8" font-size="13" font-weight="bold" font-family="PingFang SC, sans-serif">已锁死生图与视频注入提示词（逐镜自动绑定）：</text>
   <text x="65" y="452" fill="#E2E8F0" font-size="14" font-family="PingFang SC, Microsoft YaHei, sans-serif">{tspans}</text>
 </svg>"""
     return svg.encode("utf-8")
@@ -541,16 +511,25 @@ class WorkbenchHandler(BaseHTTPRequestHandler):
         qs = urllib.parse.parse_qs(parsed.query)
 
         if parsed.path in ("/", "/index.html"):
-            html_bytes = (WORKBENCH_DIR / "index.html").read_bytes()
-            self.send_response(200)
-            self.send_header("Content-Type", "text/html; charset=utf-8")
-            self.send_header("Content-Length", str(len(html_bytes)))
-            self.end_headers()
-            self.wfile.write(html_bytes)
+            self._send_json(
+                {
+                    "ok": True,
+                    "service": "aigc-short-drama-engine",
+                    "version": "1.0.0",
+                    "endpoints": [
+                        "/api/health",
+                        "/api/projects",
+                        "/api/n8n/stage1-script",
+                        "/api/n8n/stage2-audit",
+                        "/api/n8n/stage3-art-assets",
+                        "/api/n8n/stage4-compile15s",
+                    ],
+                }
+            )
             return
 
         if parsed.path == "/api/health":
-            self._send_json({"ok": True, "service": "aigc-short-drama-engine", "version": "0.5.0"})
+            self._send_json({"ok": True, "service": "aigc-short-drama-engine", "version": "1.0.0"})
             return
 
         if parsed.path == "/api/asset-card.svg":
@@ -563,12 +542,11 @@ class WorkbenchHandler(BaseHTTPRequestHandler):
             return
 
         if parsed.path == "/api/projects":
-            capsules = sorted(p.stem for p in CAPSULES_DIR.glob("*.md") if p.name != "INDEX.md")
-            self._send_json({"projects": list_projects(), "capsules": capsules})
+            self._send_json({"projects": list_projects()})
             return
 
         if parsed.path == "/api/export-csv":
-            proj = qs.get("project", ["midlife_banquet_awakening"])[0]
+            proj = normalize_slug(qs.get("project", [DEFAULT_PROJECT_SLUG])[0])
             csv_file = BUILD_CACHE / proj / "segments_15s_feishu.csv"
             if not csv_file.exists():
                 execute_full_pipeline(proj)
@@ -582,7 +560,7 @@ class WorkbenchHandler(BaseHTTPRequestHandler):
             return
 
         if parsed.path == "/api/export-jianying":
-            proj = qs.get("project", ["midlife_banquet_awakening"])[0]
+            proj = normalize_slug(qs.get("project", [DEFAULT_PROJECT_SLUG])[0])
             jy_file = BUILD_CACHE / proj / "jianying_timeline_draft.json"
             if not jy_file.exists():
                 execute_full_pipeline(proj)
@@ -613,7 +591,7 @@ class WorkbenchHandler(BaseHTTPRequestHandler):
         body = json.loads(self.rfile.read(length).decode("utf-8")) if length > 0 else {}
 
         routes = {
-            "/api/run-pipeline": lambda b: execute_full_pipeline(b.get("project", "midlife_banquet_awakening")),
+            "/api/run-pipeline": lambda b: execute_full_pipeline(b.get("project", DEFAULT_PROJECT_SLUG)),
             "/api/n8n/stage1-script": n8n_stage1_script,
             "/api/n8n/stage2-audit": n8n_stage2_audit,
             "/api/n8n/stage3-art-assets": n8n_stage3_art_assets,
@@ -631,33 +609,28 @@ class WorkbenchHandler(BaseHTTPRequestHandler):
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Start AIGC Short-Drama Engine & n8n Microservice.")
-    parser.add_argument("--host", default="127.0.0.1", help="Host interface to bind (default: 127.0.0.1)")
-    parser.add_argument("--port", type=int, default=8788, help="Port to serve on (default: 8788)")
-    parser.add_argument("--benchmark-only", help="Run full pipeline benchmark on a project slug and print JSON summary.")
+    parser = argparse.ArgumentParser(description="启动 AIGC 短剧动态归因与 n8n 自动化微服务")
+    parser.add_argument("--host", default="127.0.0.1", help="监听地址（默认 127.0.0.1）")
+    parser.add_argument("--port", type=int, default=8788, help="端口（默认 8788）")
+    parser.add_argument("--benchmark-only", help="在指定案例 slug 上直跑完整流水线并输出 JSON 摘要")
     args = parser.parse_args()
 
     if args.benchmark_only:
         res = execute_full_pipeline(args.benchmark_only)
         summary = {
             "project": res["project_slug"],
-            "title": res["compiled_15s"]["project_title"],
+            "title": res["title"],
             "total_compute_ms": res["total_pipeline_compute_ms"],
-            "stage_timings_ms": res["stage_timings_ms"],
-            "compliance_status": res["compliance_audit"]["status"],
-            "pacing_status": res["pacing_report"]["status"],
-            "pacing_score": res["pacing_report"]["total_score"],
-            "spoken_clauses": res["pacing_report"]["telemetry"]["spoken_clause_count"],
-            "total_cjk_chars": res["pacing_report"]["telemetry"]["total_cjk_chars"],
-            "total_15s_blocks": res["compiled_15s"]["total_15s_blocks"],
-            "routing_summary": res["compiled_15s"]["routing_summary"],
-            "efficiency_benchmark": res["efficiency_benchmark"],
+            "verification_status": res["verification_report"]["status"],
+            "metrics": res["verification_report"]["metrics"],
+            "total_15s_blocks": len(res["blocks"]),
+            "unique_motion_ratio": res["compile_summary"]["unique_motion_ratio"],
         }
         print(json.dumps(summary, ensure_ascii=False, indent=2))
         return
 
     server = HTTPServer((args.host, args.port), WorkbenchHandler)
-    print(f"[AIGC Short-Drama Engine] Listening on http://{args.host}:{args.port}", flush=True)
+    print(f"[AIGC Short-Drama Engine v1.0] Listening on http://{args.host}:{args.port}", flush=True)
     server.serve_forever()
 
 

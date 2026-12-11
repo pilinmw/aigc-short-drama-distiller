@@ -5,7 +5,7 @@
   "nodes": [
     {
       "parameters": {
-        "content": "## 🎬 真实交付版：AIGC 短剧多模型分工自动化流水线\n1. **双击节点「2. 业务输入与API配置台」** 可修改故事脑洞、切换 12 枚爆款胶囊或填入豆包/DeepSeek/即梦 API Key。\n2. 点击底部橙色 **「测试工作流 / Execute workflow」**，看着 8 个节点依次变绿跑完真实全本（986行全剧 -> 2026合规门禁 -> 角色三视图锁脸 -> 147段15秒分镜自动分流）。\n3. 点击节点 **「5. 角色三视图」** 查看定妆卡链接；点击 **「8B. 飞书B站走量表 & 剪映草稿」** 直接下载 Excel 分镜表与剪映草稿。",
+        "content": "## 🎬 v1.0 爆款短剧动态归因 -> 保核换壳翻版 -> 多AI动作分镜流水线\n1. **双击节点「2. 业务输入与API配置台」**：切换实测案例（`case1_romcom_chemistry_remake` / `case2_midlife_family_remake`），或填入你要拍翻版的爆火原剧核心卖点与官方 API Key。\n2. 点击底部橙色 **「测试工作流 / Execute workflow」**，8 个节点依次变绿跑完：动态归因与标准对白剧本 -> Python 5维真代码质检（反顺口溜/动作可拍性/防洗稿）-> 颜值锁脸三视图 -> 15秒真实动作运镜自动分流。\n3. 点击 **「5. 角色三视图」** 查看定妆卡链接；点击 **「8B. 飞书B站走量表 & 剪映草稿」** 一键下载 Excel 分镜表与剪映草稿。",
         "height": 180,
         "width": 1060,
         "color": 4
@@ -26,7 +26,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// 👇 双击此处修改业务需求、切换胶囊或填入官方 API Key 即可重跑：\nreturn [{\n  json: {\n    capsule: \"ungrateful-kin-midlife-awakening\",\n    project: \"midlife_banquet_awakening\",\n    story_idea: \"50岁退休国营丝绸厂首席打版师周慧兰，在儿子婚房寿宴做了十二道菜却被亲家母嫌油烟味赶去阳台小板凳，还被逼签字把唯一养老绣坊过户给小舅子，她当场停掉贴补亲情卡收回老宅重做非遗苏绣旗袍。\",\n    public_base_url: \"https://13-55-133-89.sslip.io/drama-api\",\n    llm_api_key: \"\",\n    seedream_api_key: \"\"\n  }\n}];"
+        "jsCode": "// 👇 双击此处切换实测案例或填入你要拍翻版的爆火卖点与 API Key：\nreturn [{\n  json: {\n    project: \"case1_romcom_chemistry_remake\",\n    story_idea: \"爆火剧火在：直爽护短犬系男二喜欢含蓄手艺人女一、高冷金丝眼镜男一颜值极高且吃醋破防、台词冷幽默特别搞笑。要求彻底换掉豪门外壳改写为老街苏绣修复馆轻喜翻版。\",\n    public_base_url: \"https://13-55-133-89.sslip.io/drama-api\",\n    llm_api_key: \"\",\n    seedream_api_key: \"\"\n  }\n}];"
       },
       "id": "node-2-config",
       "name": "2. 业务输入与API配置台",
@@ -44,7 +44,7 @@
         "options": {}
       },
       "id": "node-3-script",
-      "name": "3. Skills 爆款胶囊编剧大脑",
+      "name": "3. 动态六维归因与保核换壳编剧",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [670, 340]
@@ -59,7 +59,7 @@
         "options": {}
       },
       "id": "node-4-audit",
-      "name": "4. 反洗稿防火墙 & 节奏门禁",
+      "name": "4. 真代码五维质检与反洗稿门禁",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [930, 340]
@@ -138,12 +138,12 @@
       "main": [[{ "node": "2. 业务输入与API配置台", "type": "main", "index": 0 }]]
     },
     "2. 业务输入与API配置台": {
-      "main": [[{ "node": "3. Skills 爆款胶囊编剧大脑", "type": "main", "index": 0 }]]
+      "main": [[{ "node": "3. 动态六维归因与保核换壳编剧", "type": "main", "index": 0 }]]
     },
-    "3. Skills 爆款胶囊编剧大脑": {
-      "main": [[{ "node": "4. 反洗稿防火墙 & 节奏门禁", "type": "main", "index": 0 }]]
+    "3. 动态六维归因与保核换壳编剧": {
+      "main": [[{ "node": "4. 真代码五维质检与反洗稿门禁", "type": "main", "index": 0 }]]
     },
-    "4. 反洗稿防火墙 & 节奏门禁": {
+    "4. 真代码五维质检与反洗稿门禁": {
       "main": [[{ "node": "5. 角色三视图 & 场景美术定妆AI", "type": "main", "index": 0 }]]
     },
     "5. 角色三视图 & 场景美术定妆AI": {

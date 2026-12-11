@@ -1,0 +1,101 @@
+{
+  "status": "PASS",
+  "script_file": "02_remake_script.txt",
+  "metrics": {
+    "episode_count": 12,
+    "total_turns": 70,
+    "total_spoken_chars": 2130,
+    "mean_sentence_chars": 15.78,
+    "sentence_count": 135
+  },
+  "episodes": [
+    {
+      "episode": 1,
+      "title": "寿宴桌边的矮板凳",
+      "turns": 6,
+      "spoken_chars": 153,
+      "closed": true
+    },
+    {
+      "episode": 2,
+      "title": "十万彩礼抽干养老卡",
+      "turns": 6,
+      "spoken_chars": 163,
+      "closed": true
+    },
+    {
+      "episode": 3,
+      "title": "门钥匙挂回玄关钩",
+      "turns": 6,
+      "spoken_chars": 170,
+      "closed": true
+    },
+    {
+      "episode": 4,
+      "title": "锦绣坊里的体面老友",
+      "turns": 6,
+      "spoken_chars": 177,
+      "closed": true
+    },
+    {
+      "episode": 5,
+      "title": "退婚讹钱的荒唐账单",
+      "turns": 6,
+      "spoken_chars": 184,
+      "closed": true
+    },
+    {
+      "episode": 6,
+      "title": "贵客门前当场试金石",
+      "turns": 6,
+      "spoken_chars": 181,
+      "closed": true
+    },
+    {
+      "episode": 7,
+      "title": "带律师函上门的新租客",
+      "turns": 6,
+      "spoken_chars": 193,
+      "closed": true
+    },
+    {
+      "episode": 8,
+      "title": "退还的三万块拆迁补贴",
+      "turns": 6,
+      "spoken_chars": 215,
+      "closed": true
+    },
+    {
+      "episode": 9,
+      "title": "偷偷剪碎高定礼服的报应",
+      "turns": 6,
+      "spoken_chars": 178,
+      "closed": true
+    },
+    {
+      "episode": 10,
+      "title": "儿子哭求撤案的最后一线",
+      "turns": 6,
+      "spoken_chars": 169,
+      "closed": true
+    },
+    {
+      "episode": 11,
+      "title": "省非遗大展上的并肩光芒",
+      "turns": 5,
+      "spoken_chars": 189,
+      "closed": true
+    },
+    {
+      "episode": 12,
+      "title": "锦绣坊里的新生早茶",
+      "turns": 5,
+      "spoken_chars": 158,
+      "closed": true
+    }
+  ],
+  "banned_term_hits": {},
+  "source_anti_plagiarism_audit": null,
+  "failures": [],
+  "warnings": []
+}

@@ -1,22 +1,20 @@
 {
   "name": "aigc-short-drama-distiller",
-  "displayName": "AIGC Short-Drama Distiller & Multi-Engine Compiler",
-  "version": "0.3.0",
-  "description": "Clean-room viral short-drama feature distiller (trained on 45,000+ spoken lines across 5 major sectors -> 10 empirical capsules), full-length ~1,000-line TXT script generator, pacing scorer, and multi-engine AIGC storyboard compiler (Seedance / Kling / ComfyUI).",
+  "displayName": "爆款短剧动态归因与保核换壳翻版系统 (AIGC Short-Drama Distiller)",
+  "version": "1.0.0",
+  "description": "零预设固定模板！对任意爆火短剧动态提炼六维爆火基因（CP反差/颜值卖点/搞笑风味/信息差/钩子体量/禁碰外壳），保核换壳躲避2026洗稿政策生成标准影视对白剧本，Python真代码五维质检，一键输出AI锁脸三视图、真实动作驱动15秒分镜表与剪映草稿。",
   "author": {
     "name": "Yang Lingxiao"
   },
   "license": "MIT",
   "keywords": [
-    "aigc",
-    "short-drama",
-    "micro-drama",
-    "storyboard",
-    "clean-room-distillation",
-    "seedance",
-    "kling",
-    "comfyui",
-    "donghua",
-    "screenwriting"
+    "短剧翻版",
+    "爆款归因",
+    "保核换壳",
+    "AI短剧",
+    "即梦Seedance",
+    "可灵Kling",
+    "n8n自动化",
+    "分镜编译"
   ]
 }

@@ -1,48 +1,61 @@
-# AIGC Short-Drama Distiller (`aigc-short-drama-distiller` v0.3)
+# 爆款短剧动态归因与「保核换壳」AI 生产系统 (`v1.0`)
 
-> **Clean-Room Viral Micro-Drama Feature Distiller (`45,073`-Line Empirical Corpus $\rightarrow$ 10 Sector Capsules), Full-Length `~1,000`-Line `.txt` Script Generator & Multi-Engine Storyboard Compiler**
-
-Under the 2026 *Micro-Drama Management Measures* (《微短剧发展管理办法》) and platform anti-homogenization audits, naive 1:1 plot cloning (**换皮复刻 / 洗稿套壳**)—such as swapping character names or replacing signature props while copying the event chain—triggers filing rejection and takedowns.
-
-**`aigc-short-drama-distiller`** implements a **Clean-Room Dual-Stage Pipeline** trained empirically across **20 full-length vertical short-drama & genre transcripts (`45,073` spoken clauses / `398,777` characters across 5 major monetization sectors, 100% anonymized into statistical curves with zero source text retention)**:
-
-1. **Empirical Corpus Profiler & Telemetry Distiller (`profile_asr_transcript.py`, `train_corpus_telemetry.py`)**:
-   - Auto-splits concatenated multi-drama `.txt` dumps, clusters ASR homophone drift, and extracts anonymized 10-decile dramatic tension curves ([empirical-corpus-telemetry.json](./skills/aigc-short-drama-distiller/references/empirical-corpus-telemetry.json)).
-2. **5 Major Sectors × 2 Deep Capsules = 10 Empirical Viral DNA Capsules ([capsules/INDEX.md](./skills/aigc-short-drama-distiller/capsules/INDEX.md))**:
-   - **板块一 · 女频清醒断离与灵契清算**: `asymmetric-betrayal-sober-exit` | `spirit-contract-recall-elder-coda`
-   - **板块二 · 男频末日囤货与系统倍率反杀**: `doomsday-fortress-resource-inversion` | `multiplier-system-silent-tycoon`
-   - **板块三 · 规则怪谈与民俗百工禁忌悬疑**: `corrupted-rules-cognitive-breakout` | `folklore-craft-taboo-retribution`
-   - **板块四 · 3D国漫仙侠修真与守阵退宗逆袭**: `shattered-meridian-ancient-inheritance` | `guardian-quits-sect-shield-collapses`
-   - **板块五 · 双重生换牌反杀与年代实业搞钱**: `double-rebirth-fate-swap-trap` | `era-turning-point-craft-empire`
-3. **Full-Length `~1,000`-Line `.txt` 5-Act Relay Generation & Three-Gate Firewall**:
-   - Eliminates LLM short-summary truncation via a **5-Act Relay Protocol (`~200` lines/act)** enforced by `score_script_pacing.py --full-drama` (`>= 900` spoken clauses, `>= 6,800` CJK chars, `>= 80/100` retention score) and `cleanroom_compliance_audit.py` (`< 0.03` 4-gram Jaccard, zero source entity leakage, 2026 NRTA legal/value safety valves).
+> **一句话讲清楚这个仓库是干什么的：**
+> 你告诉我**“哪部剧爆火了、准备拍翻版”**（发我原剧台词本 TXT，或者直接口述它火在哪里——比如“直爽男二喜欢含蓄女一、男一帅、台词搞笑”），**本系统不套任何写死的套路模板**，而是先动态拆解它真正爆火的 **6 维基因**，再用**“保核换壳”**彻底换掉行业背景与事件链来躲避 2026 平台洗稿查重，写出**标准影视对白剧本**，最后由 **Python 真代码硬核质检** 并直接编译出 **AI 颜值锁脸三视图 + 15 秒真实动作分镜表 + 剪映草稿 + `n8n` 可视化流水线**。
 
 ---
 
-## Six Full-Length 15-Episode `.txt` Benchmark Productions (`5,958` Spoken Lines / `51,373` Chars)
+## 为什么不用“一段纯文字改写提示词（Prompt）”，而要做工程级 Agent Skill？
 
-Every benchmark in `productions/` includes a **complete, unpadded `~1,000`-line (`~8,500`-char) 15-episode pure `.txt` spoken transcript** (`>99.3%` unique lines) paired with locked 3-View Asset Bibles and downstream engine storyboards:
+市面上很多“剧本改写脚本”本质是一段 100 多行的纯文本提示词（在聊天框里让大模型自己先填 5 张表、再自己数汉字写正文）。在实际跑长剧和对接 AI 生视频时，纯文本提示词与本系统的工程能力对比如下：
 
-| Production Folder | Sector & Capsule | Full `.txt` Scale | Target Modality × Engine Pack |
-| :--- | :--- | :--- | :--- |
-| `productions/qingnang_herb_spirit/` | 板块一 · 东方医道灵契召回 | **`1,025` lines / `8,342` chars** | `2d-anime × jimeng-seedance` + `live-action × kling` + `3d-guoman × comfyui` |
-| `productions/polar_shelter_rules/` | 板块二×三 · 零下70度安全舱红字守则 | **`981` lines / `8,842` chars** | `2d-anime × jimeng-seedance` |
-| `productions/folklore_taboo_carpenter/` | 板块三 · 非遗木作鲁班尺三不接 | **`996` lines / `8,463` chars** | `2d-anime × jimeng-seedance` |
-| `productions/sect_array_master/` | 板块四 · 仙侠镇魔司卸印退宗 | **`991` lines / `8,588` chars** | `3d-guoman × comfyui` (`02_comfyui_3d_manifest.json`) |
-| `productions/rebirth_fate_swap/` | 板块五A · 现代商战双重生换牌 | **`989` lines / `8,641` chars** | `live-action × kling` (`Elements` 85mm流) |
-| `productions/era_1992_precision/` | 板块五B · 1992年代精密车床逆袭 | **`976` lines / `8,497` chars** | `live-action × kling` (90年代怀旧胶片流) |
+| 对比维度 | 传统单段纯文本改写提示词 | 本系统 (`aigc-short-drama-distiller` v1.0) |
+| :--- | :--- | :--- |
+| **改编逻辑与过审安全** | 对单一原剧做 **1:1 逐场换道具扒皮**（甚至输出“原实现→新实现”对照表），极易命中 2026 同构洗稿红线 | **动态六维归因 + 保核换壳**：留住爆火的 CP 拉扯、颜值卖点、台词风味与信息差节拍，彻底重构职业、时空与因果事件链 |
+| **千字/多集字数与节奏控制** | 靠大模型在聊天框里自己“心算”中文字数和均句长，写超过 20 场必算错账、偷懒缩水 | **Python 真代码强制卡死**：只数中文双引号 `“...”` 内纯台词，硬核检查单集区间、均句长防注水/防长句、分集切点完整性 |
+| **动作描写与剧本标准** | 传统实拍格式，明令禁止心理独白、镜头说明与视觉描述 | **吸收影视动作四铁律（可拍/有向/不重复/一回合一动作）并做 AI 适配**：用代码拦截“心里难过”等不可拍虚词与三连动堆砌，同时支持 `内心OS` 钩子与颜值微表情特写 |
+| **下游 AI 生图 / 生视频闭环** | 只产纯文字剧本，团队仍要人工复制上百次去写画面提示词，极易角色串脸 | **一键编译产出物**：自动绑定 `assets_bible.json` 锁脸三视图与颜值卖点，逐回合读取真实动作编排 `0-5s/5-10s/10-15s` 分镜，按高光/常规自动分流即梦/可灵与 B 站视频，导出飞书 CSV 与剪映草稿 |
 
 ---
 
-## Quick Verification
+## 核心引擎与仓库结构
 
-```bash
-# Run the 7-stage positive, full-scale (~6,000-line TXT) & adversarial firewall test suite:
-python3 skills/aigc-short-drama-distiller/scripts/run_self_test.py
+```text
+aigc-short-drama/
+├── skills/aigc-short-drama-distiller/
+│   ├── SKILL.md                                  # 核心操作协议：动态归因 -> 保核换壳 -> 标准剧本 -> 代码质检 -> 分镜导出
+│   ├── references/
+│   │   ├── viral-attribution-and-remake-guide.md # 六维爆火基因拆解法 & 保核换壳红线对照表
+│   │   └── nrta-2026-and-ai-engine-spec.md       # 2026 广电过审红线 & AI 颜值锁脸三视图/分镜规范
+│   └── scripts/                                  # 4 个零第三方依赖 Python 硬核脚本
+│       ├── analyze_source_drama.py               # 原剧基线提取器（同时支持纯ASR台词流 & 标准剧本，提取句长波形与禁碰词候选）
+│       ├── verify_remake_script.py               # 5维真代码质检器（反八字顺口溜/不可拍心理词/纯台词字数/4-gram防洗稿/1:1同构相关性检测）
+│       ├── compile_ai_production_pack.py         # 非复读机15秒分镜编译器（真实动作+颜值卖点动态运镜 -> JSON / 飞书CSV / 剪映草稿）
+│       └── run_self_test.py                      # 正向放行 + 反面拦截全链路自测套件
+├── examples/                                     # 2 套完整 12 集标准对白翻版实测全套产出物（0顺口溜！）
+│   ├── case1_romcom_chemistry_remake/            # 实测一：直爽男二 × 含蓄女一 × 高冷颜值男一 都市轻喜甜爽翻版
+│   └── case2_midlife_family_remake/              # 实测二：40-50岁中老年家长里短 × 市井冷幽默硬气反击翻版
+└── automation_workbench/                         # n8n 可视化多AI自动化编排流与 Python 微服务后端
+    ├── server.py
+    ├── n8n_short_drama_workflow.json
+    └── workflow_upgrade_flowchart.png
 ```
 
 ---
 
-## License
+## 两套实测翻版案例预览（点击直达）
 
-MIT
+1. **[案例一：直爽男二 × 含蓄女一 × 高冷高颜值男一《老街苏绣小馆的修罗场》](./examples/case1_romcom_chemistry_remake/)**
+   - 展示如何在不碰原剧“豪门财阀替身秘书”外壳的前提下，100% 留住“**直球护短犬系男二拆台助攻 + 高冷金丝眼镜男一暗戳戳破防 + 含蓄手艺人女一冷幽默嘴替反击**”的核心爽感，产出完整 12 集标准对白剧本、主角骨相颜值锁脸卡、真实动作驱动 15 秒分镜飞书表与剪映草稿。
+2. **[案例二：中老年家长里短与手艺反击《退席之后：沈师傅的锦绣工坊》](./examples/case2_midlife_family_remake/)**
+   - 面向抖音/微信视频号/红果 40–55 岁核心受众，彻底摒弃空洞哭诉与打油诗，用**实实在在的生活细节动作、不吃亏的市井冷幽默算账台词、外加街道司法与行业老友体面兜底**，写出 12 集标准影视对白翻版并直连“前3集精跑 + 后9集走量”分流表。
+
+---
+
+## 一键运行全链路自测
+
+无需安装任何第三方 Python 依赖包（仅使用 Python 3 标准库），直接执行即可验证**正向脚本放行 + 故意混入顺口溜/心理虚词/原剧禁词的精准拦截 + 15秒非复读机分镜编译**：
+
+```bash
+python3 skills/aigc-short-drama-distiller/scripts/run_self_test.py
+```

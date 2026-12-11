@@ -1,0 +1,13 @@
+{
+  "case_id": "case1_romcom_chemistry_remake",
+  "remake_title": "老街苏绣修复小馆：高冷古建师与直球特勤队长的修罗场",
+  "source_hook_summary": "直爽男二喜欢含蓄女一 + 高冷男一颜值能打且口是心非 + 台词搞笑接地气",
+  "six_dimensions": {
+    "cp_chemistry": "含蓄手艺人女一 × 高冷嘴硬毒舌男一 × 直球护短大犬男二",
+    "visual_appeal_focus": "男一金丝眼镜冷白皮喉结禁欲感；男二高肩宽冲锋衣虎牙笑直球荷尔蒙；女一垂眸捻线安静侧颜",
+    "dialogue_flavor": "冷幽默反差梗 + 专业术语不动声色拆台 + 男二弹幕式拆穿",
+    "information_gap": "男一偷偷调光备暖炉不敢认账 + 关系户甲方带赝品上台自爆 + 男二明追助攻逼男一破防",
+    "target_ep_chars_range": [130, 210],
+    "banned_source_shell_terms": ["陆氏财阀", "沈柔柔", "霸总替身", "跨国并购合同", "私人游艇派对"]
+  }
+}

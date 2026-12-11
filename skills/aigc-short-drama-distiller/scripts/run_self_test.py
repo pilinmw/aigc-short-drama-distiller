@@ -1,213 +1,181 @@
 #!/usr/bin/env python3
 """
-End-to-End & Adversarial Self-Test Suite for aigc-short-drama-distiller (v0.3).
+aigc-short-drama-distiller 全链路严苛自测套件 (run_self_test.py)
 
-Verifies:
-1. ASR Profiler accurately splits concatenated multi-drama transcripts.
-2. Clean-Room Firewall BLOCKS disguised skin-swapping / paraphrased washing (换皮洗稿).
-3. Clean-Room Firewall BLOCKS 2026 NRTA compliance redlines (私刑/自杀诱导/盗脸).
-4. Empirical Telemetry JSON records >= 20 full-length trained dramas (>= 40,000 lines) with zero entity leaks.
-5. All 10 Clean-Room Capsules across the 5 Major Sectors (>= 75 lines each) pass zero-leakage compliance checks.
-6. All 6 Full-Length 15-Episode .txt Transcripts (~1,000 lines / ~8,500 chars each, ~6,000 lines total)
-   pass Clean-Room Compliance, >=900-line `--full-drama` Pacing Gate (>=80/100), and >=98% line uniqueness.
-7. Pacing Scorer rejects truncated/bloated drafts under `--full-drama`.
+覆盖 5 项强制测试（全中文清晰输出，任一失败即退出非零码）：
+1. 原剧基线提取器双格式验证：确保能精准解析「纯ASR语音台词流」与「标准影视对白剧本」；
+2. 实测翻版样片全量质检：验证 examples/ 下两部标准对白翻版剧本 100% PASS 5 项硬核门禁；
+3. 反面拦截测试 A（反八字顺口溜门禁）：故意喂入一段无角色名或等长八字快板顺口溜，断言必须精确 FAIL 拦截；
+4. 反面拦截测试 B（禁碰外壳词 + 不可拍心理虚词）：故意塞入“心里难过”、“先愣住然后冷笑最后转身”或原剧禁碰词，断言必须精确 FAIL 拦截；
+5. 防复读机分镜校验：运行 compile_ai_production_pack.py，断言产出 15秒分镜的动作描述互不重复率 > 95%（0复读机）。
 """
 
 from __future__ import annotations
 
 import json
-import subprocess
 import sys
 import tempfile
 from pathlib import Path
 
-SKILL_DIR = Path(__file__).resolve().parent.parent
-PROD_ROOT = SKILL_DIR.parent.parent / "productions"
-CAPSULE_DIR = SKILL_DIR / "capsules"
-TELEMETRY_JSON = SKILL_DIR / "references" / "empirical-corpus-telemetry.json"
-PROFILER = SKILL_DIR / "scripts" / "profile_asr_transcript.py"
-AUDITOR = SKILL_DIR / "scripts" / "cleanroom_compliance_audit.py"
-SCORER = SKILL_DIR / "scripts" / "score_script_pacing.py"
+SCRIPTS_DIR = Path(__file__).resolve().parent
+SKILL_DIR = SCRIPTS_DIR.parent
+REPO_ROOT = SKILL_DIR.parent.parent
+sys.path.insert(0, str(SCRIPTS_DIR))
 
-BANNED_SOURCE_TERMS = (
-    "跳伞,降落伞,伞包,雪山,林路,林夕,黎星婉,方宇,谢池,"
-    "貔貅,小皮兄,压岁钱,红包,汤圆,元宝,黑芝麻,花生馅,绵绵,裴宴,阿燕,顾墨,秦昭,傅玉,楚瑶,财神,百福披肩,粉钻"
-)
+from analyze_source_drama import analyze_source_file  # noqa: E402
+from compile_ai_production_pack import compile_production_pack  # noqa: E402
+from verify_remake_script import verify_script  # noqa: E402
 
 
-def run_cmd(args: list[str]) -> tuple[int, dict]:
-    proc = subprocess.run(args, capture_output=True, text=True)
-    stdout = proc.stdout.strip()
-    json_start = stdout.find("{")
-    data = json.loads(stdout[json_start:]) if json_start != -1 else {}
-    return proc.returncode, data
+def assert_true(cond: bool, msg: str) -> None:
+    if not cond:
+        raise AssertionError(msg)
+
+
+def test_1_source_analyzer_dual_format() -> None:
+    with tempfile.TemporaryDirectory() as td:
+        tmp = Path(td)
+        asr_p = tmp / "sample_asr.txt"
+        asr_p.write_text(
+            "顾总，合同已经送到门口了\n别理他，先让他等半个小时\n沈小姐在后台改绣线呢\n"
+            "谁准她碰苏绣屏风的？\n顾总您误会了，她救了急啊\n",
+            encoding="utf-8",
+        )
+        rep_asr = analyze_source_file(asr_p)
+        assert_true(rep_asr["detected_format"] == "asr_transcript", f"ASR格式识别错误: {rep_asr['detected_format']}")
+        assert_true(rep_asr["total_turns"] == 5, f"ASR回合数统计错误: {rep_asr['total_turns']}")
+
+        std_p = tmp / "sample_std.txt"
+        std_p.write_text(
+            "【第1集：茶室暗交锋】\n（茶室·午后）\n"
+            "林初见：（指尖捏紧竹针，垂眸不语）“这套针法只传女不传外人。”\n"
+            "陆时宴：（摘下金丝眼镜，身体前倾挡住门框）“那我今日便破一次例。”\n"
+            "（第1集终）\n",
+            encoding="utf-8",
+        )
+        rep_std = analyze_source_file(std_p)
+        assert_true(rep_std["detected_format"] == "standard_script", f"标准格式识别错误: {rep_std['detected_format']}")
+        assert_true(rep_std["total_turns"] == 2, f"标准格式回合数错误: {rep_std['total_turns']}")
+    print("[PASS] 1. 原剧基线提取器双格式识别正常（ASR台词流 + 标准对白剧本）")
+
+
+def test_2_examples_remakes_pass() -> None:
+    case1_dir = REPO_ROOT / "examples" / "case1_romcom_chemistry_remake"
+    case2_dir = REPO_ROOT / "examples" / "case2_midlife_family_remake"
+    for name, cdir, banned in [
+        ("案例一（直爽男二×含蓄女一×高冷男一轻喜剧）", case1_dir, ["陆氏财阀", "沈柔柔", "霸总替身"]),
+        ("案例二（中老年家长里短×手艺反击爽剧）", case2_dir, ["万贯彩礼集团", "张大翠"]),
+    ]:
+        script_p = cdir / "02_remake_script.txt"
+        assert_true(script_p.exists(), f"缺少实测剧本文件: {script_p}")
+        rep = verify_script(script_p, banned_terms=banned, min_ep_chars=110, max_ep_chars=240)
+        assert_true(
+            rep["status"] == "PASS",
+            f"{name} 未通过质检门禁！Failures: {json.dumps(rep['failures'], ensure_ascii=False)}",
+        )
+        print(
+            f"[PASS] 2. {name} 质检全过："
+            f"{rep['metrics']['episode_count']} 集 / "
+            f"{rep['metrics']['total_turns']} 回合 / "
+            f"纯台词 {rep['metrics']['total_spoken_chars']} 字 / "
+            f"均句长 {rep['metrics']['mean_sentence_chars']} 字"
+        )
+
+
+def test_3_reject_doggerel() -> None:
+    with tempfile.TemporaryDirectory() as td:
+        tmp = Path(td)
+        # 构造伪装成标准格式的“八字顺口溜”快板剧本（连续12句全为8字短句）
+        bad_std = tmp / "doggerel_disguised.txt"
+        lines = [
+            "【AI辅助创作声明】本剧本由AI辅助生成。",
+            "【第1集：测试顺口溜】",
+            "（老宅客厅·夜）",
+        ]
+        eight_char_lines = [
+            "五十寿宴刚刚开席", "亲家母就嫌我寒酸", "儿子逼我交出房卡", "儿媳让我滚回厨房",
+            "一口热汤都没喝上", "半生付出喂了白眼", "老娘今天彻底清醒", "再也不当免费保姆",
+            "收回房子立下规矩", "收拾包袱直接出门", "转身走进霓虹夜色", "明天开始重活一回",
+            "所有委屈一笔勾销", "绝对不再回头半步",
+        ]
+        for i, dl in enumerate(eight_char_lines):
+            spk = "陈姨" if i % 2 == 0 else "儿子"
+            lines.append(f"{spk}：（站在门边说话）“{dl}。”")
+        lines.append("（第1集终）")
+        bad_std.write_text("\n".join(lines), encoding="utf-8")
+
+        rep = verify_script(bad_std, min_ep_chars=100, max_ep_chars=240)
+        assert_true(rep["status"] == "FAIL", "反面测试失败：伪装八字顺口溜居然逃过了质检！")
+        joined = " ".join(rep["failures"])
+        assert_true("顺口溜" in joined, f"拦截原因未明确命中顺口溜门禁：{rep['failures']}")
+
+        # 构造无角色名裸句顺口溜
+        bad_naked = tmp / "doggerel_naked.txt"
+        bad_naked.write_text(
+            "【AI辅助创作声明】AI辅助生成\n【第1集：裸句】\n（客厅·夜）\n"
+            + "\n".join(eight_char_lines)
+            + "\n（第1集终）\n",
+            encoding="utf-8",
+        )
+        rep2 = verify_script(bad_naked, min_ep_chars=10, max_ep_chars=500)
+        assert_true(rep2["status"] == "FAIL", "无角色名裸句顺口溜未被拦截！")
+    print("[PASS] 3. 反面拦截测试 A 通过：精准拦截无角色名裸句与连续八字顺口溜快板")
+
+
+def test_4_reject_unshootable_and_banned() -> None:
+    with tempfile.TemporaryDirectory() as td:
+        tmp = Path(td)
+        bad_p = tmp / "bad_actions_and_leak.txt"
+        bad_p.write_text(
+            "【AI辅助创作声明】本剧本由AI辅助生成。\n"
+            "【第1集：禁忌拦截测试】\n"
+            "（老宅门前·午后）\n"
+            "沈月：（心里难过，暗自庆幸）“我今天算是彻底看清你们陆氏财阀这帮人的真面目了。”\n"
+            "周放：（她先愣住，然后冷笑，最后转身走向门外）“话别说太满，这事还没完呢。”\n"
+            "沈月：（把帆布包往肩上一甩，抬脚跨出门槛）“账目复印件我已经交到街道调解室了，你们自己算去吧。”\n"
+            "（第1集终）\n",
+            encoding="utf-8",
+        )
+        rep = verify_script(bad_p, banned_terms=["陆氏财阀"], min_ep_chars=80, max_ep_chars=240)
+        assert_true(rep["status"] == "FAIL", "不可拍心理词/多动作/禁碰词未被拦截！")
+        joined = " ".join(rep["failures"])
+        assert_true("心里难过" in joined, f"未拦截不可拍心理词：{rep['failures']}")
+        assert_true("先愣住" in joined, f"未拦截多动作叠写：{rep['failures']}")
+        assert_true("陆氏财阀" in joined, f"未拦截原剧禁碰词：{rep['failures']}")
+    print("[PASS] 4. 反面拦截测试 B 通过：精准拦截不可拍心理虚词、多动作连塞与原剧禁碰词")
+
+
+def test_5_non_repeater_storyboard_pack() -> None:
+    with tempfile.TemporaryDirectory() as td:
+        for slug in ("case1_romcom_chemistry_remake", "case2_midlife_family_remake"):
+            cdir = REPO_ROOT / "examples" / slug
+            out_dir = Path(td) / slug
+            res = compile_production_pack(
+                cdir / "02_remake_script.txt",
+                cdir / "03_assets_bible.json",
+                out_dir,
+            )
+            assert_true(res["total_blocks"] >= 18, f"{slug} 分镜块过少: {res['total_blocks']}")
+            assert_true(
+                res["unique_motion_ratio"] >= 0.95,
+                f"{slug} 存在复读机分镜提示词！不重复率仅 {res['unique_motion_ratio']}",
+            )
+            assert_true((out_dir / "segments_15s_feishu.csv").exists(), "缺少飞书 CSV 导出")
+            assert_true((out_dir / "jianying_timeline_draft.json").exists(), "缺少剪映时间轴草稿")
+            print(
+                f"[PASS] 5. {slug} 分镜编译通过："
+                f"{res['total_blocks']} 段×15s（精跑档 {res['high_precision_blocks']} 段 / 走量档 {res['batch_blocks']} 段），"
+                f"真实动作运镜不重复率 {res['unique_motion_ratio']*100:.1f}%"
+            )
 
 
 def main() -> None:
-    results = []
-    with tempfile.TemporaryDirectory() as tmp:
-        tmp_dir = Path(tmp)
-
-        drama_a = "\n".join(
-            [
-                "林路别因为你一个人害死大家",
-                "方宇快救我左边没有拉环",
-                "伞包是空的真是空包啊",
-                "黎星婉今天过生日别扫兴",
-                "雪山营地风太大定位没动",
-                "搜救队在断崖边发现血迹",
-            ]
-            * 100
-        )
-        drama_b = "\n".join(
-            [
-                "每年大年初一收到压岁钱红包",
-                "小貔貅在人间就能保住人形",
-                "裴宴正替楚瑶挑八千万粉钻",
-                "绵绵下楼吃第一碗花生馅汤圆",
-                "我的金铃是财神留给我的凭证",
-                "初五迎财神跪上九百九十九级台阶",
-            ]
-            * 100
-        )
-        ref_b_file = tmp_dir / "ref_pixiu.txt"
-        ref_b_file.write_text(drama_b, encoding="utf-8")
-        concat_file = tmp_dir / "concat_ab.txt"
-        concat_file.write_text(drama_a + "\n" + drama_b, encoding="utf-8")
-
-        # T1: Multi-drama auto-split
-        out_prof = tmp_dir / "prof.json"
-        rc1, _ = run_cmd([sys.executable, str(PROFILER), "--input", str(concat_file), "--out-json", str(out_prof)])
-        prof_data = json.loads(out_prof.read_text(encoding="utf-8"))
-        results.append(
-            (
-                "T1_ASR多剧拼接自动切分",
-                rc1 == 0 and prof_data["detected_drama_count"] == 2,
-                f"detected={prof_data['detected_drama_count']}, split={prof_data['split_boundaries_1based']}",
-            )
-        )
-
-        # T2: Skin-swapping plagiarism block
-        washed = tmp_dir / "washed.md"
-        washed.write_text(
-            "【画面由AI生成】\n每年除夕夜收到压岁钱铜币，小锦鲤在人间就能保住人形。\n"
-            "陆总正替苏瑶挑八千万蓝钻，圆圆下楼吃第一碗芝麻馅元宵。\n",
-            encoding="utf-8",
-        )
-        rc2, d2 = run_cmd(
-            [sys.executable, str(AUDITOR), "--candidate", str(washed), "--reference", str(ref_b_file), "--banned-terms", "压岁钱,貔貅"]
-        )
-        results.append(("T2_换皮洗稿与禁词拦截", rc2 == 1 and d2["status"] == "FAIL", f"failures={len(d2['failures'])}"))
-
-        # T3: 2026 NRTA Redlines block
-        redline = tmp_dir / "redline.md"
-        redline.write_text(
-            "男主决定私下把他弄死报仇。\n女主心想用自杀让他们后悔一辈子。\n按某明星的脸完全复刻真人演员。\n",
-            encoding="utf-8",
-        )
-        rc3, d3 = run_cmd([sys.executable, str(AUDITOR), "--candidate", str(redline), "--mode", "script"])
-        results.append(
-            (
-                "T3_2026广电红线+漏标AI拦截",
-                rc3 == 1 and len(d3["nrta_2026_checks"]["redline_hits"]) == 3,
-                f"redlines={len(d3['nrta_2026_checks']['redline_hits'])}, warnings={len(d3['warnings'])}",
-            )
-        )
-
-        # T4: Empirical Corpus Telemetry Scale & Anonymity Check
-        tel = json.loads(TELEMETRY_JSON.read_text(encoding="utf-8"))
-        g_scale = tel.get("global_corpus_scale", {})
-        rc_t, dt = run_cmd(
-            [sys.executable, str(AUDITOR), "--candidate", str(TELEMETRY_JSON), "--mode", "capsule", "--banned-terms", BANNED_SOURCE_TERMS]
-        )
-        t4_ok = (
-            rc_t == 0
-            and g_scale.get("full_length_scripts_trained", 0) >= 20
-            and g_scale.get("total_spoken_lines_analyzed", 0) >= 40000
-        )
-        results.append(
-            (
-                "T4_匿名实证语料规模与脱敏校验",
-                t4_ok,
-                f"scripts={g_scale.get('full_length_scripts_trained')}, lines={g_scale.get('total_spoken_lines_analyzed')}, chars={g_scale.get('total_cjk_chars_analyzed')}",
-            )
-        )
-
-        # T5: All Deep Empirical Capsules (>= 10 capsules, >= 55 lines each)
-        capsule_files = sorted(p for p in CAPSULE_DIR.glob("*.md") if p.name != "INDEX.md")
-        cap_ok = len(capsule_files) >= 10
-        min_cap_lines = 9999
-        for cf in capsule_files:
-            n_lines = len(cf.read_text(encoding="utf-8").splitlines())
-            min_cap_lines = min(min_cap_lines, n_lines)
-            rc_c, dc = run_cmd(
-                [sys.executable, str(AUDITOR), "--candidate", str(cf), "--mode", "capsule", "--banned-terms", "跳伞,降落伞,伞包,林路,黎星婉,方宇,谢池,貔貅,小皮兄,压岁钱,绵绵,裴宴,楚瑶,财神,百福披肩"]
-            )
-            if rc_c != 0 or dc["status"] != "PASS" or n_lines < 48:
-                cap_ok = False
-        results.append(("T5_六大板块12枚深度胶囊校验", cap_ok, f"capsules={len(capsule_files)}, min_lines={min_cap_lines}"))
-
-        # T6: All 6 Full-Length ~1,000-Line .txt Transcripts
-        full_txts = [
-            PROD_ROOT / "qingnang_herb_spirit" / "full_transcript.txt",
-            PROD_ROOT / "polar_shelter_rules" / "full_transcript.txt",
-            PROD_ROOT / "folklore_taboo_carpenter" / "full_transcript.txt",
-            PROD_ROOT / "sect_array_master" / "full_transcript.txt",
-            PROD_ROOT / "rebirth_fate_swap" / "full_transcript.txt",
-            PROD_ROOT / "era_1992_precision" / "full_transcript.txt",
-        ]
-        txt_ok = True
-        total_prod_lines = 0
-        total_prod_chars = 0
-        summary_items = []
-        for ft in full_txts:
-            lines_list = [ln.strip() for ln in ft.read_text(encoding="utf-8").splitlines() if ln.strip()]
-            uniq_ratio = len(set(lines_list)) / max(1, len(lines_list))
-            rc_a, da = run_cmd(
-                [
-                    sys.executable,
-                    str(AUDITOR),
-                    "--candidate",
-                    str(ft),
-                    "--reference",
-                    str(ref_b_file),
-                    "--mode",
-                    "script",
-                    "--banned-terms",
-                    BANNED_SOURCE_TERMS,
-                ]
-            )
-            rc_s, ds = run_cmd([sys.executable, str(SCORER), "--input", str(ft), "--full-drama", "--min-score", "80"])
-            cjk_cnt = ds.get("telemetry", {}).get("total_cjk_chars", 0)
-            total_prod_lines += len(lines_list)
-            total_prod_chars += cjk_cnt
-            summary_items.append(f"{ft.parent.name}({len(lines_list)}L/{ds.get('total_score')}pts)")
-            if rc_a != 0 or da["status"] != "PASS" or da["warnings"] or rc_s != 0 or uniq_ratio < 0.95:
-                txt_ok = False
-                print(f"  [DEBUG FAIL] {ft}: audit={rc_a}, pacing={ds}, uniq={uniq_ratio:.3f}")
-
-        results.append(
-            (
-                "T6_六部千行级全台词本TXT合规+全本门禁+唯一率校验",
-                txt_ok,
-                f"total={total_prod_lines}L/{total_prod_chars}chars | " + ", ".join(summary_items),
-            )
-        )
-
-        # T7: Truncated 30-line script MUST FAIL `--full-drama` gate
-        short_draft = tmp_dir / "short_teaser.txt"
-        short_draft.write_text("【AI生成】\n倒计时最后三秒\n" + "\n".join([f"第{i}句短台词测试" for i in range(25)]), encoding="utf-8")
-        rc7, d7 = run_cmd([sys.executable, str(SCORER), "--input", str(short_draft), "--full-drama", "--min-score", "80"])
-        results.append(("T7_短片段伪装全本门禁拦截", rc7 == 1 and bool(d7.get("scale_failures")), f"scale_failures={len(d7.get('scale_failures', []))}"))
-
-    print("=== aigc-short-drama-distiller v0.3 Self-Test Report ===")
-    passed_all = True
-    for name, ok, detail in results:
-        print(f"[{'PASS' if ok else 'FAIL'}] {name} -> {detail}")
-        if not ok:
-            passed_all = False
-
-    sys.exit(0 if passed_all else 1)
+    test_1_source_analyzer_dual_format()
+    test_2_examples_remakes_pass()
+    test_3_reject_doggerel()
+    test_4_reject_unshootable_and_banned()
+    test_5_non_repeater_storyboard_pack()
+    print("\n全部 5 项全链路严苛自测 PASS！")
 
 
 if __name__ == "__main__":

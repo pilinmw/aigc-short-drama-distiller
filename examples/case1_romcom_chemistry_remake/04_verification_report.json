@@ -1,0 +1,101 @@
+{
+  "status": "PASS",
+  "script_file": "02_remake_script.txt",
+  "metrics": {
+    "episode_count": 12,
+    "total_turns": 72,
+    "total_spoken_chars": 1563,
+    "mean_sentence_chars": 11.41,
+    "sentence_count": 137
+  },
+  "episodes": [
+    {
+      "episode": 1,
+      "title": "茶水烫不平的修补单",
+      "turns": 6,
+      "spoken_chars": 130,
+      "closed": true
+    },
+    {
+      "episode": 2,
+      "title": "金丝眼镜下的护短算盘",
+      "turns": 6,
+      "spoken_chars": 121,
+      "closed": true
+    },
+    {
+      "episode": 3,
+      "title": "两千块押金买来的嘴替",
+      "turns": 6,
+      "spoken_chars": 124,
+      "closed": true
+    },
+    {
+      "episode": 4,
+      "title": "大犬的红绳与高冷的醋坛",
+      "turns": 6,
+      "spoken_chars": 118,
+      "closed": true
+    },
+    {
+      "episode": 5,
+      "title": "高冷主审的深夜投喂现场",
+      "turns": 6,
+      "spoken_chars": 125,
+      "closed": true
+    },
+    {
+      "episode": 6,
+      "title": "聚光灯下的化纤水洗标",
+      "turns": 6,
+      "spoken_chars": 130,
+      "closed": true
+    },
+    {
+      "episode": 7,
+      "title": "暴雨夜的一把黑骨伞",
+      "turns": 6,
+      "spoken_chars": 128,
+      "closed": true
+    },
+    {
+      "episode": 8,
+      "title": "修补图里的藏头偏心",
+      "turns": 6,
+      "spoken_chars": 128,
+      "closed": true
+    },
+    {
+      "episode": 9,
+      "title": "甲方老总带着真古董上门道歉",
+      "turns": 6,
+      "spoken_chars": 137,
+      "closed": true
+    },
+    {
+      "episode": 10,
+      "title": "直球男二的最后一次神助攻",
+      "turns": 6,
+      "spoken_chars": 142,
+      "closed": true
+    },
+    {
+      "episode": 11,
+      "title": "高冷金丝眼镜当场翻车告白",
+      "turns": 6,
+      "spoken_chars": 139,
+      "closed": true
+    },
+    {
+      "episode": 12,
+      "title": "老街绣坊里的新生搭档",
+      "turns": 6,
+      "spoken_chars": 141,
+      "closed": true
+    }
+  ],
+  "banned_term_hits": {},
+  "source_anti_plagiarism_audit": null,
+  "failures": [],
+  "warnings": []
+}

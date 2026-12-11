@@ -1,0 +1,13 @@
+{
+  "case_id": "case2_midlife_family_remake",
+  "remake_title": "退席之后：沈师傅的锦绣工坊",
+  "source_hook_summary": "40-55岁家长里短与女性清醒觉醒 + 市井冷幽默算账 + 同辈匠人尊重兜底",
+  "six_dimensions": {
+    "cp_chemistry": "清醒手艺人母亲 × 啃老偏心儿子与占便宜亲家 × 儒雅识货同辈老友",
+    "visual_appeal_focus": "52岁女主由素色围裙蜕变为中式暗纹真丝盘扣立领衫，儒雅男配深灰立领盘扣衬衫配银边眼镜",
+    "dialogue_flavor": "市井生活细节 + 算账式冷幽默嘴替 + 体面不泼妇的硬气反击",
+    "information_gap": "子女以为妈没退路只能忍，实则老宅房产独立登记且高档定制坊高薪留位",
+    "target_ep_chars_range": [120, 195],
+    "banned_source_shell_terms": ["万贯彩礼集团", "张大翠", "龙凤呈祥大酒店", "千万豪车钥匙"]
+  }
+}

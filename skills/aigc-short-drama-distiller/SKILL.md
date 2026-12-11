@@ -1,101 +1,95 @@
 ---
 name: aigc-short-drama-distiller
 description: >-
-  Clean-room viral short-drama feature distiller (10 empirical capsules across 5 major monetization
-  sectors), 2026 NRTA-compliant cross-genre full-length (~1,000-line) script generator, pacing retention
-  scorer, and multi-engine AIGC storyboard compiler (supporting 2D动态漫, 3D国漫, and AI真人短剧 across
-  即梦/Seedance, 可灵/Kling, and ComfyUI pipelines). Activate whenever the user provides a viral
-  short-drama TXT/ASR transcript to extract/distill its dramatic mechanics, wants to generate an original
-  short drama across any genre without plagiarism/洗稿, audits a script for similarity/compliance/pacing,
-  or compiles scripts into character assets and video-generation storyboard prompts.
+  零预设爆款短剧动态归因与保核换壳翻版工业级 Skill（v1.0）。不套固定题材模板，支持输入任意爆火短剧（台词本 TXT / 拉片梗概 / 口述爆点），动态提炼其六维爆火基因（CP化学反应、颜值荷尔蒙卖点、搞笑/毒舌台词风味、观众信息差、分集钩子与原剧禁碰外壳），在严格躲避 2026 广电与平台反洗稿政策（严禁 1:1 逐场换道具扒皮）的前提下，分段接力产出标准影视对白剧本，并通过 Python 真代码完成反顺口溜/动作可拍性/体量/查重五维硬核质检，一键编译 AI 颜值锁脸三视图、真实剧情动作驱动 15 秒分镜与剪映草稿。
 ---
 
-# AIGC Short-Drama Distiller & Multi-Engine Compiler (v0.3)
+# 爆款短剧动态归因与保核换壳翻版系统（v1.0）
 
-Under the 2026 NRTA *Micro-Drama Management Measures* (《微短剧发展管理办法》) and platform anti-homogenization algorithms, **1:1 plot cloning ("换皮复刻 / 洗稿套壳")**—such as swapping character names or replacing "empty parachute pack" with "empty scuba tank" while keeping the event chain—triggers filing rejection and takedowns.
-
-Always enforce the **Clean-Room Dual-Stage Architecture** calibrated by anonymized empirical telemetry ([empirical-corpus-telemetry.json](./references/empirical-corpus-telemetry.json), distilled from **`20` full-length multi-sector transcripts, `45,073` spoken lines, and `398,777` characters** via [train_corpus_telemetry.py](./scripts/train_corpus_telemetry.py) with zero copyrighted titles, entities, or text quotes):
-1. **Extractor Stage**: Strip 100% of surface nouns, professions, props, settings, and literal phrasing from raw ASR transcripts; preserve **only** mathematical & dramatic invariants (decile tension curves, `p50 = 7–8` char subtitle cadence, `<= 12` char ratios, relational blind spots, and paywall cliffhanger schedules) in a portable **Viral DNA Capsule**.
-2. **Generator & Compiler Stage**: Select or fuse capsules from the **5-Sector × 10-Capsule Library** ([capsules/INDEX.md](./capsules/INDEX.md)), remap onto an **orthogonal worldview**, generate full-length `900–1,150` line (`>= 6,800` CJK chars) 15-episode spoken `.txt` scripts via the **5-Act Relay Generation Protocol**, verify `< 3%` 4-gram overlap + `>= 80/100` viral pacing score, and compile into target **Visual Modality × Video Engine** storyboards.
+> **核心原则：零预设固定题材！不把任何剧本塞进写死的套路罐头。**
+> 每次接到任务，**先从你指定的爆火原剧里动态拆解“它到底靠什么火”，再“保核换壳”做成完全换掉行业外壳与事件骨架的新剧本**——既精准留住原剧让人上头的爽点、颜值拉扯和搞笑味，又彻底躲开 2026 年平台与广电对“1:1 换皮洗稿”的查重与限流。
 
 ---
 
-## Step 1: Route the User's Intent & Sector Capsule
+## 四步标准执行 SOP（必须严格按序执行）
 
-Classify the task into one of four execution modes:
+### Step 1 · 动态提炼原剧「六维爆火基因卡」（严禁套固定模板）
 
-1. **Mode A — Viral Transcript Distillation & Telemetry Calibration ("给你个爆款台词本，提取/蒸馏特征胶囊")**
-   * Run [profile_asr_transcript.py](./scripts/profile_asr_transcript.py) on raw `.txt` files to auto-detect concatenated multi-drama boundaries, acoustic line cadence, and homophone entity clusters; when updating multi-drama sector priors, run [train_corpus_telemetry.py](./scripts/train_corpus_telemetry.py) to refresh [empirical-corpus-telemetry.json](./references/empirical-corpus-telemetry.json) in strict anonymized clean-room mode.
-   * Follow [viral-capsule-schema.md](./references/viral-capsule-schema.md) to write a `75–100` line zero-entity-leakage capsule (with anonymized empirical provenance, `4–5` role blind-spot matrix, `4–5` quantified micro-knife operators + abstract rhetoric slots, and a full 15-episode paywall hook schedule) into `./capsules/<archetype-slug>.md` and register it in [capsules/INDEX.md](./capsules/INDEX.md).
-2. **Mode B — Clean-Room Original Full-Length Script Generation ("用胶囊写一部新题材合规短剧")**
-   * Consult [capsules/INDEX.md](./capsules/INDEX.md) and [empirical-corpus-telemetry.json](./references/empirical-corpus-telemetry.json) to pick 1 primary capsule (or fuse 2 cross-sector capsules) across the **5 Major Sectors**:
-     - **板块一（女频清醒断离/灵契清算，`s1_betrayal_spirit`）**: `asymmetric-betrayal-sober-exit` | `spirit-contract-recall-elder-coda`
-     - **板块二（男频末日囤货/系统倍率反杀，`s2_doomsday_system`）**: `doomsday-fortress-resource-inversion` | `multiplier-system-silent-tycoon`
-     - **板块三（规则怪谈/民俗百工禁忌悬疑，`s3_rules_folklore`）**: `corrupted-rules-cognitive-breakout` | `folklore-craft-taboo-retribution`
-     - **板块四（3D国漫仙侠修真/退宗大比逆袭，`s4_xianxia_sect`）**: `shattered-meridian-ancient-inheritance` | `guardian-quits-sect-shield-collapses`
-     - **板块五（双重生换牌反杀/年代实业搞钱，`s5_rebirth_era`）**: `double-rebirth-fate-swap-trap` | `era-turning-point-craft-empire`
-   * Read **only** the selected capsule(s) (never load raw source `.txt` transcripts into generation context), apply orthogonal domain mapping, execute the **Full-Length `~1,000`-Line `.txt` 5-Act Relay Generation Protocol** below, embed [nrta-2026-compliance-redlines.md](./references/nrta-2026-compliance-redlines.md), and pass **both** [cleanroom_compliance_audit.py](./scripts/cleanroom_compliance_audit.py) and [score_script_pacing.py](./scripts/score_script_pacing.py) (`--full-drama`).
-3. **Mode C — Multi-Modality & Multi-Engine Storyboard Compilation ("转成角色资产库 + 即梦/可灵/ComfyUI 分镜")**
-   * Consult [engine-modality-adapters.md](./references/engine-modality-adapters.md) to compile: (1) Locked **3-View Asset Bible**, and (2) Shot-by-shot **Storyboard & Emotion-TTS Pack** (refer to complete multi-sector benchmarks in `../../productions/`).
-4. **Mode D — Anti-Plagiarism, 2026 Filing & Pacing Audit ("检查这个剧本有没有洗稿风险、卡审点或节奏拖沓")**
-   * Run [cleanroom_compliance_audit.py](./scripts/cleanroom_compliance_audit.py) + [score_script_pacing.py](./scripts/score_script_pacing.py) (add `--full-drama` when auditing full 15-episode deliverables).
+无论用户提供的是**完整台词本 TXT**、**拉片梗概**，还是**口述一句话爆点**（例如：“我要拍翻版，原剧火在直爽男二喜欢含蓄女一，男一长得帅，台词还特搞笑”）：
 
----
-
-## Step 2: Full-Length `~1,000`-Line `.txt` 5-Act Relay Generation Protocol (Mandatory for 15-Ep Deliverables)
-
-> **ANTI-TRUNCATION MANDATE**: Full 15-episode short-drama `.txt` deliverables **MUST NEVER** be compressed into 30–80 line summaries, outlines, or abridged demo snippets. Single-shot LLM generation often truncates long transcripts prematurely; therefore, always generate full-length spoken `.txt` transcripts (`900–1,150` lines, `>= 6,800` CJK characters, median `7–8` chars/clause, `>= 80%` clauses `<= 12` chars) using **5 sequential relay `write_file` calls**:
-
-1. **Relay Pass 1 — Act I (`Ep 1–3`, `p: 0.00–0.20`, `~200` lines, `write_file` with `Overwrite=True`)**:
-   * Include the mandatory `【AI辅助创作声明】` header line, open with a 3-second countdown/asymmetry hook in lines 1–10, deliver all `Ep 1–2` conflict escalations, and hard-cut right at the **`Ep 3` Free-Trial Cliffhanger** (`免费试看终极钩子`).
-2. **Relay Pass 2 — Act II (`Ep 4–6`, `p: 0.20–0.40`, `~200` lines, `write_file` with `Append=True`)**:
-   * Immediately pay off the `Ep 3` cliffhanger via objective evidence or counter-move (no fake cliffhangers), escalate secondary stakes across `Ep 4–5`, and hard-cut at peak unresolved tension on the **`Ep 6` First Paywall Climax (`💰 首个核心付费卡点`)**.
-3. **Relay Pass 3 — Act III (`Ep 7–9`, `p: 0.40–0.60`, `~200` lines, `write_file` with `Append=True`)**:
-   * Redeem the `Ep 6` paywall expectation immediately in `Ep 7`, execute a "two steps forward, one step back" storm escalation with one brief emotional breathing scene, and set up the mid-series trap.
-4. **Relay Pass 4 — Act IV (`Ep 10–12`, `p: 0.60–0.80`, `~200` lines, `write_file` with `Append=True`)**:
-   * Land the **`Ep 10` Mid-Paywall Reversal (`💰 中段付费大反转卡点`)**, trigger core micro-knife operators (e.g., `DE_SCAPEGOAT`, mother-patent/master-art suppression, or third-path rule exploit), and push into the `Ep 11–12` storm showdown.
-5. **Relay Pass 5 — Act V (`Ep 13–15`, `p: 0.80–1.00`, `~200` lines, `write_file` with `Append=True`)**:
-   * Complete the `Ep 13` ultimate public reckoning, then close `Ep 14–15` with **official legal/institutional adjudication**, grounded realistic consequences, and warm forward-looking emotional resonance (`900–1,150` pure spoken dialogue/cue lines total).
+1. **若提供了原剧 TXT 文本**，第一步必须先跑 Python 脚本测出客观节奏基线与禁碰词汇候选：
+   ```bash
+   python3 skills/aigc-short-drama-distiller/scripts/analyze_source_drama.py \
+     --input "/path/to/source_drama.txt" \
+     --out-json "/path/to/source_metrics.json"
+   ```
+2. **输出《六维爆火基因归因卡》（详见 [viral-attribution-and-remake-guide.md](./references/viral-attribution-and-remake-guide.md)）**：
+   - **维度① 人设反差与 CP 化学反应**：精准锁定是谁和谁在产生张力（如：`直球护短犬系男二 × 慢热含蓄手艺人女一 × 高冷口是心非男一`），写清每个人设的互动机制。
+   - **维度② 颜值 / 荷尔蒙与视觉选角卖点**：提炼原剧吸粉的皮相、骨相、身高差、微表情与穿搭钩子（如男一金丝眼镜禁欲感、男二警服/工装阳光肩宽比、女一低头专注侧颜），**直接作为后续 AI 生图锁脸与 85mm 近景特写的硬指标**。
+   - **维度③ 台词风味与嘴替感**：提炼原剧的语言质感（如“一本正经冷幽默搞笑”、“市井大姐大绵里藏针”、“高频吐槽接地气”），禁止写成干巴巴的说教词或顺口溜。
+   - **维度④ 观众信息差与情绪波形**：标出观众比角色多知道什么（`A 替受压者着急`、`B 等反派作死踩雷`、`C 只有观众看清暗恋拉扯`）以及甜/虐/爽/笑的比例。
+   - **维度⑤ 分集切点与纯台词体量基线**：结合 `source_metrics.json` 或目标平台（抖音/视频号/红果），定出单集纯台词字数预算（常规 **130–210 字/集**，约 35–50 秒强节奏微短剧；也可按目标时长调至 **110–240 字**）及集首三钩子、集末三断点。
+   - **维度⑥ 原剧禁碰外壳清单（Red-List）**：列出原剧所有具体人名、企业名、时代背景、标志性道具与核心危机载体，列入 `banned-terms` 黑名单。
 
 ---
 
-## Step 3: Visual Modality × Downstream Engine Matrix
+### Step 2 · 「保核换壳」翻版架构设计（躲避 2026 反洗稿）
 
-Full prompt templates and JSON schemas live in [engine-modality-adapters.md](./references/engine-modality-adapters.md):
+传统“1:1 逐场改写提示词”最大的死穴在于：**第 7 场把“降落伞”换成“氧气瓶”、每场句数和转折位置一模一样**——这在 2026 年属于典型的“同构换皮洗稿”。
 
-| Track Preset | Modality (`--modality`) | Engine (`--engine`) | Best Sectors & Benchmark Productions (`../../productions/`) |
-| :--- | :--- | :--- | :--- |
-| **Track 1** | `2d-anime` (AI 2D国风动态漫) | `jimeng-seedance` (即梦 Seedance 2.0) | 灵契奇幻、规则怪谈、末日囤货 (`qingnang_herb_spirit`, `polar_shelter_rules`) |
-| **Track 2** | `3d-guoman` (AI 3D国漫/UE5风) | `comfyui` (ComfyUI 自动化 JSON) | 仙侠断契、守阵退宗、修真大比 (`qingnang_herb_spirit`, `sect_array_master`) |
-| **Track 3** | `live-action` (AI 真人质感短剧) | `kling` (可灵 Kling `Elements`) | 双重生换牌、年代实业逆袭、民俗匠心 (`rebirth_fate_swap`, `era_1992_precision`) |
+本系统强制推行**“保核换壳，事件链重构”**：
+- **100% 保留的「核」**：CP 化学反应结构、主角颜值/氛围卖点、台词搞笑/爽利风味、观众情绪拉扯波形、集首/集末卡点密度。
+- **100% 推翻重来的「壳与骨」**：
+  - 彻底更换**行业/时空/社会圈层**（至少替换其中两项以上，如“豪门霸总公司” ➔ “老街非遗苏绣修复馆 × 古建结构院”）；
+  - 彻底重构**核心危机道具与因果事件链**（不准做第 N 场对第 N 场的机械替换，只保留等价的信息差制造逻辑与爽点落点）。
 
 ---
 
-## Step 4: Three-Gate Verification Pipeline
+### Step 3 · 标准影视对白剧本分段接力成文（禁绝八字顺口溜！）
 
-### Gate 1 — Profile Raw ASR Transcripts & Refresh Anonymized Corpus Telemetry (Mode A)
-```bash
-python3 aigc-short-drama/skills/aigc-short-drama-distiller/scripts/profile_asr_transcript.py \
-  --input "/path/to/raw_transcript.txt" \
-  --out-json "/path/to/profile_report.json"
+成文必须采用行业标准可拍影视对白格式，长剧本（如 12~15 集以上）按每幕 `3–4` 集**分段接力写入同一文件**（先 `Overwrite=True`，后续 `Append=True`），彻底防止大模型偷懒缩写：
 
-python3 aigc-short-drama/skills/aigc-short-drama-distiller/scripts/train_corpus_telemetry.py \
-  --out-json "aigc-short-drama/skills/aigc-short-drama-distiller/references/empirical-corpus-telemetry.json"
+```text
+【AI辅助创作声明】本作品剧本结构、画面分镜与配音由AI辅助生成，人物与机构均为原创虚拟设定。
+
+【第1集：茶水烫不平的修补单】
+（老街苏绣修复馆・午前）
+
+沈清隅：（指尖捏住细银针，垂眸穿过绣绷没抬头）“陆总，这是修古建木雕剩下的边角料，可不是您那百亿园区的展示柜，签不了加急免赔单。”
+陆时宴：（抬手推了一下鼻梁上的金丝眼镜，身子微倾撑在绣桌沿）“沈师傅手艺这么稳，怎么算账的时候眼睛都不敢看我？”
 ```
 
-### Gate 2 — Clean-Room Anti-Plagiarism & NRTA 2026 Firewall (Modes A, B, C, D)
-```bash
-python3 aigc-short-drama/skills/aigc-short-drama-distiller/scripts/cleanroom_compliance_audit.py \
-  --candidate "/path/to/new_script_or_capsule" \
-  --mode script
-```
-* **Pass Criteria**: `char_4gram_jaccard < 0.03`, `max_local_window_4gram_overlap < 0.12`, `banned_entity_hits == 0`, `redline_hits == 0`, and explicit `"AI辅助生成"` disclosure present (use `--mode capsule` when auditing `./capsules/*.md`).
+#### 格式与质量硬铁律
+1. **标准四段式**：`角色名：（单一可拍有向动作）“自然口语台词。”`；若人物内心独白确为剧情钩子所需，写为 `角色名（内心OS）：（静态微表情）“独白内容。”`；同一角色连续说话第二行可用 `（接）（动作）“台词。”`。
+2. **动作描写四铁律（AI 视频能否拍好的关键）**：
+   - **可拍**：写 *“指甲掐进掌心”*、*“把退婚书拍在红木茶几上”*，严禁写 *“心里难过”*、*“暗自庆幸”* 等摄像头拍不出来的心理虚词；
+   - **有向**：写清谁对着谁或对着哪件道具做什么；
+   - **不重复**：台词里刚说出口的抱怨，括号里不准再复述一遍；
+   - **一回合一动作**：括号不超过 22 字，严禁连塞 *“先愣住，然后冷笑，最后转身”* 三个连续动作把视频模型搞崩。
+3. **彻底禁绝八字顺口溜**：台词必须是活人说的话——有长有短、有停顿有逗哏接茬，严禁通篇七八字押韵顺口溜或没有角色名的裸句堆砌。
+4. **集首三钩子 & 集末三断点**：
+   - **每集第一句**必须是：`冲突型`（开口即对峙）、`异常反差型`（一句不合常理或搞笑打脸的话）或 `答案悬念型`（半句揭晓上集卡点）；
+   - **每集最后一句**必须落句号/问号/叹号完整收尾（不许切断半句），且停在 `信息悬念型`、`反转型` 或 `动作卡点型` 瞬间，末尾另起一行写 `（第X集终）`。
 
-### Gate 3 — Viral Pacing, Golden 3s Hook & Full-Length Scale Gate (Modes B, D)
-```bash
-python3 aigc-short-drama/skills/aigc-short-drama-distiller/scripts/score_script_pacing.py \
-  --input "/path/to/full_15ep_transcript.txt" \
-  --min-score 80 \
-  --full-drama
-```
-* **Pass Criteria**: `total_score >= 80/100`, and under `--full-drama`: `spoken_clause_count >= 900` (`900–1,150` target) and `total_cjk_chars >= 6,800` (verifies 3-second opening hook, `6–11` char median subtitle cadence, fast speaker alternation, and cliffhanger density without truncation).
+---
+
+### Step 4 · Python 真代码五维质检与 AI 分镜导出
+
+1. **运行硬核真代码质检（必须 100% `PASS`，不达标按行号返修，绝不用假算分蒙混）**：
+   ```bash
+   python3 skills/aigc-short-drama-distiller/scripts/verify_remake_script.py \
+     --script "/path/to/02_remake_script.txt" \
+     --banned-terms "原剧词1,原剧词2" \
+     --min-ep-chars 110 \
+     --max-ep-chars 240 \
+     --out-json "/path/to/04_verification_report.json"
+   ```
+   *(若手里有原剧 `.txt`，加上 `--source "/path/to/source.txt"` 同步完成 `4-gram` 查重、180字滑窗查重与防 1:1 逐集长度同构检测)*
+2. **配置颜值锁脸三视图档案 (`03_assets_bible.json`) 并编译非复读机 15 秒分镜**：
+   ```bash
+   python3 skills/aigc-short-drama-distiller/scripts/compile_ai_production_pack.py \
+     --script "/path/to/02_remake_script.txt" \
+     --bible "/path/to/03_assets_bible.json" \
+     --out-dir "/path/to/output_pack"
+   ```
+   * 规范详见 [nrta-2026-and-ai-engine-spec.md](./references/nrta-2026-and-ai-engine-spec.md)，自动生成 `segments_15s.json`、`segments_15s_feishu.csv` 与 `jianying_timeline_draft.json`。
