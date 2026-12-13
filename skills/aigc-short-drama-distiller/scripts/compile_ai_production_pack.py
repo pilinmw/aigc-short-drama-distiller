@@ -256,6 +256,18 @@ def compile_production_pack(script_path: Path, bible_path: Path, out_dir: Path) 
         sc_name = str(matched_sc["name"]) if matched_sc else scene_header
         sc_prompt = str(matched_sc["visual_prompt"]) if matched_sc else f"写实场景：{scene_header}"
 
+        def _default_ref_name(aid: str, aname: str, obj: Optional[Dict[str, object]]) -> str:
+            if obj and obj.get("locked_image_file"):
+                return str(obj["locked_image_file"])
+            safe_n = re.sub(r"[\\/:*?\"<>|\s]+", "_", aname or "asset")
+            return f"{aid}_{safe_n}.png"
+
+        required_ref_files = [_default_ref_name(str(c["id"]), str(c["name"]), c) for c in matched_chars]
+        required_ref_files.append(_default_ref_name(sc_id, sc_name, matched_sc))
+        all_locked = all(bool(c.get("approved", False)) for c in matched_chars) and (
+            bool(matched_sc.get("approved", False)) if matched_sc else False
+        )
+
         has_charisma_cue = bool(CHARISMA_CLOSEUP_RE.search(actions_summary + " " + full_dlg))
         is_hook_or_climax = (ep <= 3 and local_idx == 1) or is_ep_closing or has_charisma_cue
         video_route = "精跑档(即梦Seedance/可灵API)" if is_hook_or_climax else "走量档(B站AI视频直出)"
@@ -285,6 +297,8 @@ def compile_production_pack(script_path: Path, bible_path: Path, out_dir: Path) 
                 "active_characters": char_names,
                 "scene_id": sc_id,
                 "scene_name": sc_name,
+                "required_reference_files": required_ref_files,
+                "assets_human_locked": all_locked,
                 "voice_emotion": voice_emotion,
                 "actual_actions": actions_summary,
                 "dialogue_lines": [f"{t['speaker']}{'（内心OS）' if t['is_os'] else ''}：“{t['spoken_text']}”" for t in blk],
@@ -305,7 +319,7 @@ def compile_production_pack(script_path: Path, bible_path: Path, out_dir: Path) 
         writer.writerow(
             [
                 "分镜序号", "集数", "场景头", "秒数", "字数", "调度模型分流",
-                "出场角色锁脸ID", "场景底图ID", "配音情绪", "出场台词",
+                "出场角色锁脸ID", "场景底图ID", "本镜必传定妆垫图文件", "配音情绪", "出场台词",
                 "15秒真实动作运镜(可直接投喂可灵/即梦/B站)", "人工定妆校验"
             ]
         )
@@ -320,10 +334,11 @@ def compile_production_pack(script_path: Path, bible_path: Path, out_dir: Path) 
                     b["video_route"],
                     ",".join(b["active_character_ids"]),
                     b["scene_id"],
+                    " + ".join(b["required_reference_files"]),
                     b["voice_emotion"],
                     " / ".join(b["dialogue_lines"]),
                     b["combined_15s_prompt"],
-                    "待确认",
+                    "已人工锁定" if b.get("assets_human_locked") else "待确认",
                 ]
             )
 

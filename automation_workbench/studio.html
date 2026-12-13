@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>短剧翻版全自动制片台 · 傻瓜入口与双人工防烧钱卡点</title>
+  <style>
+    :root {
+      --bg: #0b1119;
+      --card: #121a26;
+      --card-2: #182334;
+      --border: #253449;
+      --text: #eef3fa;
+      --muted: #93a4bc;
+      --green: #10b981;
+      --green-dark: #059669;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --blue: #3b82f6;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      padding-bottom: 70px;
+    }
+    .topbar {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+      padding: 16px 26px; background: #0e1622; border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; z-index: 50;
+    }
+    .brand h1 { font-size: 18px; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+    .tag {
+      font-size: 12px; padding: 2px 10px; border-radius: 999px; font-weight: 600;
+      background: rgba(16,185,129,0.14); color: #34d399; border: 1px solid rgba(16,185,129,0.35);
+    }
+    .tag-warn { background: rgba(245,158,11,0.15); color: #fbbf24; border-color: rgba(245,158,11,0.4); }
+    .tag-err { background: rgba(239,68,68,0.15); color: #f87171; border-color: rgba(239,68,68,0.4); }
+    .tag-blue { background: rgba(59,130,246,0.16); color: #60a5fa; border-color: rgba(59,130,246,0.4); }
+
+    .top-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    button, .btn-link {
+      font-size: 13.5px; border-radius: 8px; padding: 9px 15px; border: 1px solid var(--border);
+      background: var(--card-2); color: var(--text); cursor: pointer; font-weight: 600;
+      text-decoration: none; display: inline-flex; align-items: center; gap: 6px; transition: 0.15s;
+    }
+    button:hover:not(:disabled), .btn-link:hover { border-color: var(--green); }
+    button.primary { background: var(--green); border-color: var(--green); color: #031a11; font-weight: 700; }
+    button.primary:hover:not(:disabled) { background: var(--green-dark); }
+    button.amber { background: rgba(245,158,11,0.18); border-color: rgba(245,158,11,0.45); color: #fcd34d; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; filter: grayscale(0.4); }
+
+    .container { max-width: 1260px; margin: 20px auto 0; padding: 0 22px; }
+
+    /* 4步进度条 */
+    .stepper {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 20px;
+    }
+    .step-pill {
+      background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px;
+      cursor: pointer; transition: 0.15s;
+    }
+    .step-pill.active { border-color: var(--green); background: rgba(16,185,129,0.1); }
+    .step-pill.locked-step { opacity: 0.55; cursor: not-allowed; }
+    .step-pill .s-title { font-size: 14px; font-weight: 700; }
+    .step-pill .s-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    .panel { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 22px; margin-bottom: 18px; }
+    .panel h2 { font-size: 17px; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+
+    .dropzone {
+      border: 2px dashed #334a66; border-radius: 12px; padding: 28px 20px; text-align: center;
+      background: #0e1622; cursor: pointer; transition: 0.15s; margin-bottom: 16px;
+    }
+    .dropzone.dragover { border-color: var(--green); background: rgba(16,185,129,0.08); }
+    .dropzone .big { font-size: 16px; font-weight: 700; margin-bottom: 6px; }
+    .dropzone .hint { font-size: 13px; color: var(--muted); }
+
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-bottom: 14px; }
+    label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
+    input[type="text"], input[type="password"], select, textarea {
+      width: 100%; background: #0c121c; border: 1px solid var(--border); border-radius: 8px;
+      color: var(--text); padding: 10px 12px; font-size: 13.5px; font-family: inherit;
+    }
+    textarea { resize: vertical; line-height: 1.6; }
+    textarea:focus, input:focus, select:focus { outline: none; border-color: var(--green); }
+
+    .two-col { display: grid; grid-template-columns: 380px 1fr; gap: 18px; }
+    @media (max-width: 960px) { .two-col { grid-template-columns: 1fr; } .stepper { grid-template-columns: 1fr 1fr; } }
+
+    .stat-box { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin-bottom: 12px; }
+    .stat-row { display: flex; justify-content: space-between; font-size: 13px; padding: 4px 0; border-bottom: 1px dashed #243347; }
+    .stat-row:last-child { border-bottom: none; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .chip {
+      font-size: 12px; padding: 3px 8px; background: #0e1622; border: 1px solid #2b3e57;
+      border-radius: 6px; color: #cbd5e1; cursor: pointer;
+    }
+    .chip:hover { border-color: var(--amber); color: #fcd34d; }
+
+    .warn-banner {
+      background: rgba(245,158,11,0.12); border: 1px solid rgba(245,158,11,0.45);
+      border-radius: 10px; padding: 13px 16px; color: #fde68a; font-size: 13.5px; margin-bottom: 16px;
+    }
+
+    .asset-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 16px; margin-bottom: 18px; }
+    .asset-card {
+      background: var(--card-2); border: 2px solid var(--border); border-radius: 12px; padding: 14px;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .asset-card.is-locked { border-color: var(--green); box-shadow: 0 0 0 1px rgba(16,185,129,0.25); }
+    .asset-preview {
+      width: 100%; height: 270px; object-fit: contain; background: #090e15; border-radius: 8px; border: 1px solid #223044;
+    }
+    .asset-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .btn-lock-full { grid-column: 1 / -1; justify-content: center; padding: 10px; }
+
+    .export-hero {
+      background: linear-gradient(135deg, rgba(16,185,129,0.16), rgba(59,130,246,0.1));
+      border: 1px solid rgba(16,185,129,0.45); border-radius: 14px; padding: 22px; margin-bottom: 18px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;
+    }
+    .zip-tree { font-size: 13px; color: #cbd5e1; margin-top: 8px; line-height: 1.75; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { border-bottom: 1px solid var(--border); padding: 10px 8px; text-align: left; vertical-align: top; }
+    th { background: #0f1622; color: var(--muted); }
+    .prompt-box {
+      background: #0b1018; border: 1px solid #223044; border-radius: 6px; padding: 8px;
+      font-size: 12px; white-space: pre-wrap; color: #cbd5e1; max-width: 520px;
+    }
+
+    .hidden { display: none !important; }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(4,7,12,0.78); z-index: 90;
+      display: flex; align-items: center; justify-content: center; padding: 18px;
+    }
+    .modal {
+      width: 100%; max-width: 560px; background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 22px;
+    }
+    .toast {
+      position: fixed; right: 24px; bottom: 24px; z-index: 99; padding: 11px 18px;
+      border-radius: 10px; font-weight: 700; font-size: 13.5px; display: none;
+      background: var(--green); color: #031a11; box-shadow: 0 10px 25px rgba(0,0,0,0.45);
+    }
+    .toast.err { background: var(--red); color: #fff; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand">
+      <h1>🎬 短剧翻版全自动制片台 <span class="tag">傻瓜出入口 + 双人工防烧钱闸门</span></h1>
+      <div style="font-size:12.5px;color:var(--muted);margin-top:3px;">
+        传爆火台词本 TXT ➔ 人工审剧本过查重 ➔ 人工逐张锁定定妆照 ➔ 一键拎走「定妆真图 + 15秒视频投喂包」
+      </div>
+    </div>
+    <div class="top-actions">
+      <button onclick="openKeyModal()">🔑 填入 API Key（实时写新剧 & 自动生真图）<span id="keyStatusBadge" class="tag tag-warn">未填(演示模式)</span></button>
+      <a class="btn-link" href="https://13-55-133-89.sslip.io/workflow/a1b2c3d4-5678-4090-8123-shortdrama88" target="_blank">⚙️ 打开底层 n8n 画板</a>
+    </div>
+  </div>
+
+  <div class="container">
+    <!-- 4 步进度条 -->
+    <div class="stepper">
+      <div class="step-pill active" id="navStep1" onclick="goStep(1)">
+        <div class="s-title">① 傻瓜入口</div>
+        <div class="s-sub">拖入爆火台词本 .txt / 写卖点</div>
+      </div>
+      <div class="step-pill locked-step" id="navStep2" onclick="goStep(2)">
+        <div class="s-title">② 人工审核卡点 1</div>
+        <div class="s-sub">审新剧本 & 五维代码防洗稿 (¥0.3)</div>
+      </div>
+      <div class="step-pill locked-step" id="navStep3" onclick="goStep(3)">
+        <div class="s-title">③ 人工审核卡点 2 🔒</div>
+        <div class="s-sub">逐张定妆锁定防烧钱 (¥2)</div>
+      </div>
+      <div class="step-pill locked-step" id="navStep4" onclick="goStep(4)">
+        <div class="s-title">④ 傻瓜出口</div>
+        <div class="s-sub">一键下 ZIP（图 + 分镜表 + 剪映）</div>
+      </div>
+    </div>
+
+    <!-- STEP 1: 傻瓜入口 -->
+    <div class="panel" id="stepPanel1">
+      <h2>
+        <span>第一步：把爆火短剧的台词本 TXT 拖进来</span>
+        <button class="amber" onclick="loadSampleSource()">⚡ 没带文件？点此一键填入爆款原剧样稿体验</button>
+      </h2>
+
+      <div class="dropzone" id="dropzone" onclick="document.getElementById('txtFileInput').click()">
+        <input type="file" id="txtFileInput" accept=".txt,.md,.srt" class="hidden" onchange="handleTxtFile(this.files[0])" />
+        <div class="big" id="dropTitle">📂 点击选择或直接把原剧 .txt 文件拖到这里</div>
+        <div class="hint">支持抖音/微信/电脑记事本导出的 UTF-8 与 Windows GBK 编码，绝不乱码；不传文件也可直接在下方填卖点创作</div>
+      </div>
+
+      <div class="form-grid">
+        <div>
+          <label>原剧文件名（自动识别）</label>
+          <input type="text" id="sourceFilename" value="未上传原剧.txt" />
+        </div>
+        <div>
+          <label>我们要拍给谁看？（目标受众赛道）</label>
+          <select id="targetAudience">
+            <option value="年轻都市甜爽与搞笑受众">年轻都市甜爽搞笑 / 颜值 CP 拉扯（男二直球 × 女一含蓄 × 男一高冷）</option>
+            <option value="40-55岁家长里短与女性清醒觉醒受众">40-55岁家长里短与女性觉醒（抖音 / 视频号 / 红果主力）</option>
+          </select>
+        </div>
+        <div>
+          <label>生成集数规模</label>
+          <select id="targetEpisodes">
+            <option value="12">12 集标准完整剧本（推荐正式交付）</option>
+            <option value="6">6 集快速试跑剧本（省钱测水）</option>
+          </select>
+        </div>
+      </div>
+
+      <div style="margin-bottom:14px;">
+        <label>你想保留原剧的哪些爆火核心？（可选，用大白话告诉 AI 要留什么、换掉什么）</label>
+        <input type="text" id="viralHighlights" placeholder="例如：原剧火在直爽男二喜欢含蓄女一、男一长相高冷帅、台词特搞笑；帮我彻底换掉豪门外壳改到新行业躲避洗稿！" />
+      </div>
+
+      <div style="margin-bottom:16px;">
+        <label>原剧内容预览（拖入 TXT 后自动显示，系统会用真代码提取它的句长节奏与禁碰专有词）</label>
+        <textarea id="sourceText" rows="6" placeholder="拖入原剧 .txt 后内容会出现在这里；或点击右上角「一键填入爆款原剧样稿体验」"></textarea>
+      </div>
+
+      <div style="display:flex;justify-content:flex-end;gap:12px;align-items:center;">
+        <span id="gate1LoadingHint" style="font-size:13px;color:var(--muted);"></span>
+        <button class="primary" id="btnStartGate1" onclick="runGate1Create()">🚀 拆解原剧爆点并生成合规翻版剧本</button>
+      </div>
+    </div>
+
+    <!-- STEP 2: 人工审核卡点 1 -->
+    <div class="panel hidden" id="stepPanel2">
+      <h2>
+        <span>第二步（人工卡点 1）：审核新剧本 & 五维真代码防洗稿质检</span>
+        <span id="gate1ModeTag" class="tag tag-blue">加载中</span>
+      </h2>
+
+      <div class="two-col">
+        <div>
+          <div class="stat-box" id="sourceBaselineBox">
+            <div style="font-weight:700;margin-bottom:6px;font-size:14px;">📊 上传原剧实测基线</div>
+            <div id="sourceBaselineContent" style="font-size:13px;color:var(--muted);">未上传原剧文本</div>
+            <div style="font-size:12px;color:var(--muted);margin-top:8px;">自动识别的原剧高频禁碰词候选（点击可加入禁碰列表）：</div>
+            <div class="chips" id="candidateTermsChips"></div>
+          </div>
+
+          <div class="stat-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <strong style="font-size:14px;">🛡️ 真代码五维质检结果</strong>
+              <span id="verifyBadge" class="tag">PASS</span>
+            </div>
+            <div id="verifyMetricsRows"></div>
+            <div id="verifyFailuresBox" style="margin-top:8px;font-size:12.5px;color:#fca5a5;"></div>
+          </div>
+
+          <div class="stat-box">
+            <label>🚫 原剧禁碰外壳词红线（逗号分隔，出现即拦截报错）</label>
+            <input type="text" id="bannedTermsInput" placeholder="如：陆氏财阀,沈柔柔,霸总替身" />
+            <div style="margin-top:10px;display:flex;gap:8px;">
+              <button style="width:100%;justify-content:center;" onclick="saveAndRecheckGate1(false)">🔄 保存修改并重跑代码质检</button>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;">
+          <label>📝 翻版标准对白剧本（格式：角色名：（单一可拍动作）“台词。”—— 编导可直接微调改字）</label>
+          <textarea id="remakeScriptEditor" rows="24" style="font-family: 'PingFang SC', monospace; flex: 1;"></textarea>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px;gap:12px;flex-wrap:wrap;">
+            <span style="font-size:12.5px;color:var(--muted);">确认台词接地气且没顺口溜后，点右侧绿色按钮进入定妆锁脸环节：</span>
+            <button class="primary" onclick="saveAndRecheckGate1(true)">✅ 人工审核通过：剧本没问题，去锁定定妆照 ➔</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 3: 人工审核卡点 2（核心防烧钱大闸） -->
+    <div class="panel hidden" id="stepPanel3">
+      <h2>
+        <span>第三步（人工卡点 2 · 核心防烧钱大闸）：逐张锁定角色三视图与场景定妆照</span>
+        <span id="lockCounterTag" class="tag tag-warn">已锁定 0 / 0 张</span>
+      </h2>
+
+      <div class="warn-banner">
+        <strong>⚠️ 跑视频占总成本 90% 以上！必须先肉眼看准再放行：</strong>
+        下面每张人物或场景图，如果有脸型不对、衣服穿错，请直接改提示词点 <b>「🔄 改词单抽这张」</b>，或者直接点击 <b>「📤 上传本地真图(.png/.jpg)」</b>（用豆包/即梦免费网页生好满意的图传进来垫底，效果最稳！）。全部变成 <b>✅ 已锁定</b> 后才会解锁下一步！
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px;">
+        <div style="font-size:13.5px;color:var(--muted);">先审核 <b>主要角色三视图定妆（含颜值卖点）</b>，再审核 <b>固定场景底图</b>：</div>
+        <div style="display:flex;gap:8px;">
+          <button onclick="approveAllAssets(true)">✅ 我已全部肉眼核对无误，一键全选锁定</button>
+          <button onclick="approveAllAssets(false)">🔓 全部重置为待确认</button>
+        </div>
+      </div>
+
+      <div class="asset-grid" id="assetsGrid"></div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--border);padding-top:18px;gap:12px;flex-wrap:wrap;">
+        <button onclick="goStep(2)">⬅️ 返回上一步改剧本</button>
+        <button class="primary" id="btnUnlockGate3" disabled onclick="runGate3Compile()">⛔ 还差定妆未确认，已锁死防烧钱</button>
+      </div>
+    </div>
+
+    <!-- STEP 4: 傻瓜出口 -->
+    <div class="panel hidden" id="stepPanel4">
+      <h2>
+        <span>第四步（傻瓜出口）：视频模型投喂包已打包就绪！</span>
+        <span class="tag">100% 非复读机动作分镜 · 零串脸绑定</span>
+      </h2>
+
+      <div class="export-hero">
+        <div>
+          <h3 style="font-size:19px;margin-bottom:4px;" id="exportTitle">全套交付包已就绪</h3>
+          <div class="zip-tree">
+            解压这个 <b>.zip 压缩包</b>，里面已经帮员工分好 4 个傻瓜文件夹：<br>
+            📁 <b>01_合规翻版标准剧本与查重单/</b>（标准剧本 + 六维归因卡 + 五维质检报告）<br>
+            📁 <b>02_已人工锁定角色与场景定妆图/</b>（含每张锁定真图 & 提示词清单，文件按 ID_角色名 编好号）<br>
+            📊 <b>03_全剧15秒视频模型投喂表(Excel飞书直接打开).csv</b>（每行直接写明<b>必传哪几张垫图</b> + 跑精跑还是B站走量）<br>
+            🎞️ <b>04_剪映自动时间轴与大黄字字幕草稿.json</b>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:10px;min-width:260px;">
+          <a id="btnDownloadZip" class="btn-link" style="background:var(--green);color:#031a11;border-color:var(--green);justify-content:center;font-size:15px;padding:13px 18px;" href="#">📦 一键下载完整视频投喂包 (.zip)</a>
+          <a id="btnDownloadCsv" class="btn-link" style="justify-content:center;" href="#">📊 单独下载 Excel / 飞书分镜表 (.csv)</a>
+          <a id="btnDownloadJy" class="btn-link" style="justify-content:center;" href="#">🎞️ 单独下载剪映草稿 (.json)</a>
+        </div>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:10px;">
+        <strong>🎬 分镜投喂预览（直接按表拖拽 02 文件夹对应定妆图 + 复制右侧 15 秒真实动作提示词）：</strong>
+        <span id="compileMetricsText" style="font-size:13px;color:#34d399;"></span>
+      </div>
+
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:90px;">镜号/集数</th>
+              <th style="width:130px;">模型分流建议</th>
+              <th style="width:200px;">本镜必传定妆垫图文件</th>
+              <th>15秒真实动作运镜提示词（点按钮直接复制）</th>
+            </tr>
+          </thead>
+          <tbody id="blocksTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- API Key 配置弹窗 -->
+  <div class="modal-backdrop hidden" id="keyModal">
+    <div class="modal">
+      <h2 style="font-size:17px;margin-bottom:10px;">🔑 填入模型 API Key（保存在你当前浏览器本地）</h2>
+      <p style="font-size:12.5px;color:var(--muted);margin-bottom:14px;">
+        不填 Key 也可免费完整体验全部 4 步关卡和查重逻辑；填入 Key 后即可按任何新剧文本实时生成全集标准对白并现场画出真图。
+      </p>
+      <div style="display:flex;gap:8px;margin-bottom:14px;">
+        <button onclick="applyPreset('deepseek')">预设：DeepSeek 官方</button>
+        <button onclick="applyPreset('volc')">预设：火山方舟 (豆包写剧 + 即梦生图)</button>
+      </div>
+      <div style="display:grid;gap:10px;">
+        <div>
+          <label>写剧本大模型 API Key（DeepSeek 或 火山方舟 Ark Key）</label>
+          <input type="password" id="cfgLlmKey" placeholder="sk-..." />
+        </div>
+        <div class="form-grid" style="margin-bottom:0;">
+          <div>
+            <label>大模型 Base URL</label>
+            <input type="text" id="cfgLlmBase" value="https://api.deepseek.com/v1" />
+          </div>
+          <div>
+            <label>大模型 Model ID</label>
+            <input type="text" id="cfgLlmModel" value="deepseek-chat" />
+          </div>
+        </div>
+        <div>
+          <label>生图模型 API Key（可选，火山方舟即梦 Seedream Key；同火山账号可直接填同一个 Key）</label>
+          <input type="password" id="cfgImgKey" placeholder="留空则使用定妆规格卡或本地传真图" />
+        </div>
+        <div class="form-grid" style="margin-bottom:0;">
+          <div>
+            <label>生图 Base URL</label>
+            <input type="text" id="cfgImgBase" value="https://ark.cn-beijing.volces.com/api/v3" />
+          </div>
+          <div>
+            <label>生图 Model ID</label>
+            <input type="text" id="cfgImgModel" value="doubao-seedream-3-0-t2i" />
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:18px;">
+        <button onclick="closeKeyModal()">取消</button>
+        <button class="primary" onclick="saveKeyConfig()">保存并应用</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const API_BASE = window.location.pathname.startsWith('/drama-api') ? '/drama-api' : '';
+    let currentStep = 1;
+    let currentJob = null;
+
+    function showToast(msg, isErr = false) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.className = isErr ? 'toast err' : 'toast';
+      el.style.display = 'block';
+      clearTimeout(window.__tTimer);
+      window.__tTimer = setTimeout(() => { el.style.display = 'none'; }, 3500);
+    }
+
+    function getKeysConfig() {
+      try { return JSON.parse(localStorage.getItem('drama_studio_keys') || '{}'); } catch { return {}; }
+    }
+
+    function refreshKeyBadge() {
+      const cfg = getKeysConfig();
+      const badge = document.getElementById('keyStatusBadge');
+      if (cfg.llm_api_key || cfg.seedream_api_key) {
+        badge.textContent = '已配实时 Key';
+        badge.className = 'tag';
+      } else {
+        badge.textContent = '未填(演示模式)';
+        badge.className = 'tag tag-warn';
+      }
+    }
+
+    function openKeyModal() {
+      const cfg = getKeysConfig();
+      document.getElementById('cfgLlmKey').value = cfg.llm_api_key || '';
+      document.getElementById('cfgLlmBase').value = cfg.llm_base_url || 'https://api.deepseek.com/v1';
+      document.getElementById('cfgLlmModel').value = cfg.llm_model || 'deepseek-chat';
+      document.getElementById('cfgImgKey').value = cfg.seedream_api_key || '';
+      document.getElementById('cfgImgBase').value = cfg.image_base_url || 'https://ark.cn-beijing.volces.com/api/v3';
+      document.getElementById('cfgImgModel').value = cfg.image_model || 'doubao-seedream-3-0-t2i';
+      document.getElementById('keyModal').classList.remove('hidden');
+    }
+    function closeKeyModal() { document.getElementById('keyModal').classList.add('hidden'); }
+    function applyPreset(p) {
+      if (p === 'deepseek') {
+        document.getElementById('cfgLlmBase').value = 'https://api.deepseek.com/v1';
+        document.getElementById('cfgLlmModel').value = 'deepseek-chat';
+      } else {
+        document.getElementById('cfgLlmBase').value = 'https://ark.cn-beijing.volces.com/api/v3';
+        document.getElementById('cfgLlmModel').value = 'doubao-1-5-pro-32k';
+        document.getElementById('cfgImgBase').value = 'https://ark.cn-beijing.volces.com/api/v3';
+        document.getElementById('cfgImgModel').value = 'doubao-seedream-3-0-t2i';
+      }
+    }
+    function saveKeyConfig() {
+      const cfg = {
+        llm_api_key: document.getElementById('cfgLlmKey').value.trim(),
+        llm_base_url: document.getElementById('cfgLlmBase').value.trim(),
+        llm_model: document.getElementById('cfgLlmModel').value.trim(),
+        seedream_api_key: document.getElementById('cfgImgKey').value.trim(),
+        image_base_url: document.getElementById('cfgImgBase').value.trim(),
+        image_model: document.getElementById('cfgImgModel').value.trim(),
+      };
+      localStorage.setItem('drama_studio_keys', JSON.stringify(cfg));
+      refreshKeyBadge();
+      closeKeyModal();
+      showToast('API Key 配置已保存到当前浏览器');
+    }
+
+    async function apiPost(path, payload) {
+      const res = await fetch(API_BASE + path, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || ('请求失败 HTTP ' + res.status));
+      return data;
+    }
+
+    // 兼容 UTF-8 与 Windows GBK/GB18030 读取 .txt
+    async function handleTxtFile(file) {
+      if (!file) return;
+      const buf = await file.arrayBuffer();
+      let txt = '';
+      try {
+        txt = new TextDecoder('utf-8', { fatal: true }).decode(buf);
+      } catch {
+        txt = new TextDecoder('gb18030').decode(buf);
+      }
+      document.getElementById('sourceFilename').value = file.name;
+      document.getElementById('sourceText').value = txt;
+      document.getElementById('dropTitle').textContent = `✅ 已载入：${file.name}（${txt.length} 字符）`;
+      showToast(`已成功读取 ${file.name}`);
+    }
+
+    const dz = document.getElementById('dropzone');
+    dz.addEventListener('dragover', (e) => { e.preventDefault(); dz.classList.add('dragover'); });
+    dz.addEventListener('dragleave', () => dz.classList.remove('dragover'));
+    dz.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dz.classList.remove('dragover');
+      if (e.dataTransfer.files && e.dataTransfer.files[0]) handleTxtFile(e.dataTransfer.files[0]);
+    });
+
+    async function loadSampleSource() {
+      const r = await fetch(API_BASE + '/api/studio/sample-source');
+      const d = await r.json();
+      document.getElementById('sourceFilename').value = d.filename;
+      document.getElementById('sourceText').value = d.content;
+      document.getElementById('viralHighlights').value = '保留原剧直爽男二护短含蓄女一、高冷男一破防与冷幽默搞笑台词；彻底换掉豪门财阀外壳。';
+      document.getElementById('dropTitle').textContent = `✅ 已载入示例原剧：${d.filename}`;
+      showToast('已填入爆款原剧样稿，可直接点击绿色按钮生成！');
+    }
+
+    function goStep(step) {
+      if (step >= 2 && !currentJob) { showToast('请先在第一步生成剧本', true); return; }
+      if (step >= 3 && !currentJob.gate1_approved) { showToast('请先在第二步点「人工审核通过」放行', true); return; }
+      if (step >= 4 && !currentJob.gate3_compiled) { showToast('请先在第三步锁定全部定妆照并生成投喂包', true); return; }
+
+      currentStep = step;
+      for (let i = 1; i <= 4; i++) {
+        document.getElementById('stepPanel' + i).classList.toggle('hidden', i !== step);
+        const nav = document.getElementById('navStep' + i);
+        nav.classList.toggle('active', i === step);
+        const unlocked = i === 1 || (i === 2 && currentJob) || (i === 3 && currentJob?.gate1_approved) || (i === 4 && currentJob?.gate3_compiled);
+        nav.classList.toggle('locked-step', !unlocked);
+      }
+    }
+
+    async function runGate1Create() {
+      const btn = document.getElementById('btnStartGate1');
+      const hint = document.getElementById('gate1LoadingHint');
+      const cfg = getKeysConfig();
+      btn.disabled = true;
+      hint.textContent = cfg.llm_api_key ? '正在调用大模型多幕接力生成全本并跑真代码质检（约 30-90 秒）...' : '正在拆解原剧基线并生成标准剧本...';
+      try {
+        currentJob = await apiPost('/api/studio/gate1-create', {
+          source_filename: document.getElementById('sourceFilename').value,
+          source_text: document.getElementById('sourceText').value,
+          viral_highlights: document.getElementById('viralHighlights').value,
+          target_audience: document.getElementById('targetAudience').value,
+          target_episodes: Number(document.getElementById('targetEpisodes').value),
+          llm_api_key: cfg.llm_api_key || '',
+          llm_base_url: cfg.llm_base_url || '',
+          llm_model: cfg.llm_model || '',
+        });
+        renderGate1();
+        goStep(2);
+        showToast('第一步完成，请编导在卡点 1 审阅剧本与查重结果');
+      } catch (e) {
+        showToast(e.message, true);
+      } finally {
+        btn.disabled = false;
+        hint.textContent = '';
+      }
+    }
+
+    function renderGate1() {
+      const j = currentJob;
+      document.getElementById('gate1ModeTag').textContent = j.generation_mode;
+      document.getElementById('remakeScriptEditor').value = j.script_text || '';
+      const banned = j.dna_attribution?.six_dimensions?.banned_source_shell_terms || [];
+      document.getElementById('bannedTermsInput').value = banned.join(',');
+
+      const sm = j.source_metrics || {};
+      const baseBox = document.getElementById('sourceBaselineContent');
+      const chipsEl = document.getElementById('candidateTermsChips');
+      chipsEl.innerHTML = '';
+      if (sm.total_spoken_chars) {
+        baseBox.innerHTML = `
+          <div class="stat-row"><span>文件与识别格式</span><b>${sm.detected_format === 'standard_script' ? '标准影视剧本' : '纯语音转写台词流'}</b></div>
+          <div class="stat-row"><span>原剧纯台词总量</span><b>${sm.total_spoken_chars} 字 / ${sm.total_turns} 回合</b></div>
+          <div class="stat-row"><span>原剧均句长 / 短句占比</span><b>${sm.mean_sentence_chars} 字 / ${(sm.short_sentence_le15_ratio * 100).toFixed(1)}%</b></div>
+        `;
+        (sm.candidate_shell_terms || []).slice(0, 14).forEach((term) => {
+          const sp = document.createElement('span');
+          sp.className = 'chip';
+          sp.textContent = '+ ' + term;
+          sp.onclick = () => {
+            const inp = document.getElementById('bannedTermsInput');
+            const arr = inp.value.split(',').map(x => x.trim()).filter(Boolean);
+            if (!arr.includes(term)) arr.push(term);
+            inp.value = arr.join(',');
+          };
+          chipsEl.appendChild(sp);
+        });
+      } else {
+        baseBox.textContent = '未上传原剧 TXT（当前按目标赛道直接创作原创翻版）';
+      }
+
+      const vr = j.verification_report || {};
+      const badge = document.getElementById('verifyBadge');
+      badge.textContent = vr.status || 'FAIL';
+      badge.className = vr.status === 'PASS' ? 'tag' : 'tag tag-err';
+
+      const m = vr.metrics || {};
+      const audit = vr.source_anti_plagiarism_audit;
+      let rowsHtml = `
+        <div class="stat-row"><span>翻版集数与回合</span><b>${m.episode_count || 0} 集 / ${m.total_turns || 0} 回合</b></div>
+        <div class="stat-row"><span>双引号纯台词总字数</span><b>${m.total_spoken_chars || 0} 字</b></div>
+        <div class="stat-row"><span>口语均句长（防顺口溜/防长句）</span><b>${m.mean_sentence_chars || 0} 字</b></div>
+      `;
+      if (audit) {
+        rowsHtml += `
+          <div class="stat-row"><span>与原剧 4-gram 查重 (<0.03)</span><b>${audit.global_4gram_jaccard}</b></div>
+          <div class="stat-row"><span>180字局部滑窗最大重合 (<0.12)</span><b>${audit.max_180c_window_overlap}</b></div>
+        `;
+      }
+      document.getElementById('verifyMetricsRows').innerHTML = rowsHtml;
+
+      const fails = vr.failures || [];
+      const warns = vr.warnings || [];
+      document.getElementById('verifyFailuresBox').innerHTML = fails.length
+        ? '<b>❌ 质检未通过原因：</b><br>' + fails.join('<br>')
+        : (warns.length ? '<span style="color:#fcd34d;">⚠️ 提示：' + warns.join('<br>') + '</span>' : '<span style="color:#34d399;">✅ 五维代码质检 0 报错 0 警告（非顺口溜、动作全可拍、无洗稿残留）</span>');
+    }
+
+    async function saveAndRecheckGate1(approve) {
+      try {
+        currentJob = await apiPost('/api/studio/gate1-save-approve', {
+          job_id: currentJob.job_id,
+          script_text: document.getElementById('remakeScriptEditor').value,
+          banned_terms: document.getElementById('bannedTermsInput').value,
+          approve,
+        });
+        renderGate1();
+        if (approve) {
+          renderGate2();
+          goStep(3);
+          showToast('卡点 1 已放行！请逐张检查并锁定角色/场景定妆照');
+        } else {
+          showToast('剧本已保存并重跑代码质检');
+        }
+      } catch (e) {
+        showToast(e.message, true);
+      }
+    }
+
+    function renderGate2() {
+      const j = currentJob;
+      const prog = j.asset_lock_progress || { approved: 0, total: 0, all_locked: false };
+      const tag = document.getElementById('lockCounterTag');
+      tag.textContent = `已锁定 ${prog.approved} / ${prog.total} 张`;
+      tag.className = prog.all_locked ? 'tag' : 'tag tag-warn';
+
+      const unlockBtn = document.getElementById('btnUnlockGate3');
+      if (prog.all_locked) {
+        unlockBtn.disabled = false;
+        unlockBtn.textContent = '🎬 定妆全部锁定无误！生成全剧 15 秒视频模型投喂包 ➔';
+      } else {
+        unlockBtn.disabled = true;
+        unlockBtn.textContent = `⛔ 还差 ${prog.total - prog.approved} 张定妆未确认，已锁死防烧钱`;
+      }
+
+      const grid = document.getElementById('assetsGrid');
+      grid.innerHTML = '';
+      const allItems = [
+        ...(j.assets_bible.characters || []).map(x => ({ ...x, _type: 'char' })),
+        ...(j.assets_bible.scenes || []).map(x => ({ ...x, _type: 'scene' })),
+      ];
+
+      allItems.forEach((item) => {
+        const imgSrc = `${API_BASE}/api/studio/asset-file?job=${encodeURIComponent(j.job_id)}&file=${encodeURIComponent(item.locked_image_file)}&t=${Date.now()}`;
+        const srcBadge = item.image_source === 'human_uploaded'
+          ? '<span class="tag">已上传本地真图</span>'
+          : (item.image_source === 'ai_generated' ? '<span class="tag">即梦真图已生成</span>' : '<span class="tag tag-blue">规格提示词卡</span>');
+        const card = document.createElement('div');
+        card.className = `asset-card ${item.approved ? 'is-locked' : ''}`;
+        const uid = `${item._type}_${item.id}`;
+        card.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <div>
+              <strong style="font-size:15px;">${item._type === 'char' ? '👤' : '🏞️'} ${item.name}</strong>
+              <span style="font-size:12px;color:var(--muted);">(${item.role || '固定场景'})</span>
+            </div>
+            ${srcBadge}
+          </div>
+          <img class="asset-preview" src="${imgSrc}" alt="${item.name}" />
+          ${item._type === 'char' ? `
+            <div>
+              <label>✨ 颜值/骨相卖点（会注入 85mm 特写）</label>
+              <input type="text" id="appeal_${uid}" value="${(item.visual_appeal_focus || '').replace(/"/g, '&quot;')}" />
+            </div>` : ''}
+          <div>
+            <label>🎨 生图锁脸提示词（修改后点左下角单独重抽）</label>
+            <textarea rows="3" id="prompt_${uid}">${item.visual_prompt || ''}</textarea>
+          </div>
+          <div class="asset-actions">
+            <button onclick="redrawSingleAsset('${item._type}','${item.id}','${uid}')">🔄 改词单抽这张</button>
+            <button onclick="document.getElementById('up_${uid}').click()">📤 上传本地真图替换</button>
+            <input type="file" id="up_${uid}" accept="image/png,image/jpeg,image/webp" class="hidden" onchange="uploadAssetImage('${item._type}','${item.id}', this.files[0])" />
+            <button class="btn-lock-full ${item.approved ? 'primary' : 'amber'}" onclick="toggleSingleApprove('${item._type}','${item.id}', ${!item.approved})">
+              ${item.approved ? '✅ 已确认定妆无误（点击取消锁定）' : '⬜ 待人工核对：点此确认并锁定'}
+            </button>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    async function redrawSingleAsset(assetType, assetId, uid) {
+      const cfg = getKeysConfig();
+      const appealEl = document.getElementById('appeal_' + uid);
+      try {
+        showToast(cfg.seedream_api_key ? '正在调用生图 API 单张重绘...' : '正在更新提示词定妆卡...');
+        currentJob = await apiPost('/api/studio/gate2-update-asset', {
+          job_id: currentJob.job_id,
+          asset_type: assetType,
+          asset_id: assetId,
+          action: 'redraw',
+          visual_prompt: document.getElementById('prompt_' + uid).value,
+          visual_appeal_focus: appealEl ? appealEl.value : undefined,
+          seedream_api_key: cfg.seedream_api_key || '',
+          image_base_url: cfg.image_base_url || '',
+          image_model: cfg.image_model || '',
+        });
+        renderGate2();
+        showToast('单张定妆已更新，请重新核对锁定');
+      } catch (e) {
+        showToast(e.message, true);
+      }
+    }
+
+    function uploadAssetImage(assetType, assetId, file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async () => {
+        try {
+          currentJob = await apiPost('/api/studio/gate2-update-asset', {
+            job_id: currentJob.job_id,
+            asset_type: assetType,
+            asset_id: assetId,
+            action: 'upload',
+            filename: file.name,
+            data_url: reader.result,
+          });
+          renderGate2();
+          showToast(`已替换真图 ${file.name}，请点击绿色锁定开关确认`);
+        } catch (e) {
+          showToast(e.message, true);
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function toggleSingleApprove(assetType, assetId, approved) {
+      try {
+        currentJob = await apiPost('/api/studio/gate2-update-asset', {
+          job_id: currentJob.job_id,
+          asset_type: assetType,
+          asset_id: assetId,
+          action: 'toggle_approve',
+          approved,
+        });
+        renderGate2();
+      } catch (e) {
+        showToast(e.message, true);
+      }
+    }
+
+    async function approveAllAssets(approved) {
+      try {
+        currentJob = await apiPost('/api/studio/gate2-update-asset', {
+          job_id: currentJob.job_id,
+          action: 'approve_all',
+          approved,
+        });
+        renderGate2();
+        showToast(approved ? '全部定妆已确认锁定！可点击底部按钮打包导出' : '已全部重置为待确认');
+      } catch (e) {
+        showToast(e.message, true);
+      }
+    }
+
+    async function runGate3Compile() {
+      const btn = document.getElementById('btnUnlockGate3');
+      btn.disabled = true;
+      btn.textContent = '⏳ 正在编译 15 秒动作分镜与打包 ZIP...';
+      try {
+        currentJob = await apiPost('/api/studio/gate3-compile', { job_id: currentJob.job_id });
+        renderGate4();
+        goStep(4);
+        showToast('🎉 全套视频模型投喂包已生成完毕！');
+      } catch (e) {
+        showToast(e.message, true);
+        renderGate2();
+      }
+    }
+
+    function renderGate4() {
+      const j = currentJob;
+      const jid = encodeURIComponent(j.job_id);
+      document.getElementById('exportTitle').textContent = `《${j.title}》视频模型投喂交付包已就绪`;
+      document.getElementById('btnDownloadZip').href = `${API_BASE}/api/studio/download-zip?job=${jid}`;
+      document.getElementById('btnDownloadCsv').href = `${API_BASE}/api/studio/download-csv?job=${jid}`;
+      document.getElementById('btnDownloadJy').href = `${API_BASE}/api/studio/download-jianying?job=${jid}`;
+
+      const cs = j.compile_summary || {};
+      document.getElementById('compileMetricsText').textContent =
+        `共 ${cs.total_blocks || 0} 段×15秒（精跑档 ${cs.high_precision_blocks || 0} 段 / 走量档 ${cs.batch_blocks || 0} 段）· 真实动作运镜不重复率 ${(cs.unique_motion_ratio * 100 || 100).toFixed(1)}%`;
+
+      const tbody = document.getElementById('blocksTableBody');
+      tbody.innerHTML = '';
+      (j.compiled_blocks || []).forEach((b, idx) => {
+        const isPro = (b.video_route || '').includes('精跑');
+        const tr = document.createElement('tr');
+        const refs = (b.required_reference_files || []).map(f => `<div class="chip" style="cursor:default;">🖼️ ${f}</div>`).join('');
+        tr.innerHTML = `
+          <td><b>${b.block_id}</b><br><span style="color:var(--muted);font-size:12px;">第${b.episode}集</span></td>
+          <td><span class="tag ${isPro ? '' : 'tag-blue'}">${b.video_route}</span><div style="font-size:12px;color:var(--muted);margin-top:4px;">${b.voice_emotion}</div></td>
+          <td><div class="chips" style="margin-top:0;">${refs}</div></td>
+          <td>
+            <div class="prompt-box" id="pbox_${idx}"></div>
+            <button style="margin-top:6px;padding:5px 10px;font-size:12px;" onclick="copyPrompt(${idx})">📋 复制本镜提示词</button>
+          </td>
+        `;
+        tr.querySelector('#pbox_' + idx).textContent = b.combined_15s_prompt;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function copyPrompt(idx) {
+      const txt = document.getElementById('pbox_' + idx).textContent;
+      navigator.clipboard.writeText(txt).then(() => showToast('已复制该镜完整锁脸与动作提示词'));
+    }
+
+    refreshKeyBadge();
+  </script>
+</body>
+</html>

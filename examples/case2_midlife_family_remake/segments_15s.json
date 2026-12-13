@@ -20,6 +20,13 @@
     ],
     "scene_id": "SCENE_HOME",
     "scene_name": "老小区陈素芬家客厅",
+    "required_reference_files": [
+      "CHAR_CHEN_陈素芬.png",
+      "CHAR_XU_SON_徐志强.png",
+      "CHAR_SUN_孙桂香.png",
+      "SCENE_HOME_老小区陈素芬家客厅.png"
+    ],
+    "assets_human_locked": false,
     "voice_emotion": "锋利讥讽/硬气冷幽默",
     "actual_actions": "孙桂香：手帕扇着鼻尖，斜眼扫向厨房门口 | 陈素芬：端着滚烫老母鸡砂锅走近餐桌 | 徐志强：拉过仅剩的靠背椅按孙桂香坐下",
     "dialogue_lines": [
@@ -49,6 +56,12 @@
     ],
     "scene_id": "SCENE_HOME",
     "scene_name": "老小区陈素芬家客厅",
+    "required_reference_files": [
+      "CHAR_CHEN_陈素芬.png",
+      "CHAR_SUN_孙桂香.png",
+      "SCENE_HOME_老小区陈素芬家客厅.png"
+    ],
+    "assets_human_locked": false,
     "voice_emotion": "自然生活口语交锋",
     "actual_actions": "陈素芬：把砂锅重重搁上木垫，指节按住锅耳 | 孙桂香：夹起最大一块鸡腿放进自己碗里",
     "dialogue_lines": [
@@ -77,6 +90,12 @@
     ],
     "scene_id": "SCENE_HOME",
     "scene_name": "老小区陈素芬家客厅",
+    "required_reference_files": [
+      "CHAR_CHEN_陈素芬.png",
+      "CHAR_XU_SON_徐志强.png",
+      "SCENE_HOME_老小区陈素芬家客厅.png"
+    ],
+    "assets_human_locked": false,
     "voice_emotion": "自然生活口语交锋",
     "actual_actions": "陈素芬：解开油腻围裙顺手搭上徐志强肩膀",
     "dialogue_lines": [
@@ -104,6 +123,12 @@
     ],
     "scene_id": "SCENE_HOME",
     "scene_name": "老小区陈素芬家客厅",
+    "required_reference_files": [
+      "CHAR_CHEN_陈素芬.png",
+      "CHAR_XU_SON_徐志强.png",
+      "SCENE_HOME_老小区陈素芬家客厅.png"
+    ],
+    "assets_human_locked": false,
     "voice_emotion": "自然生活口语交锋",
     "actual_actions": "徐志强：一把抖掉肩上围裙，脸色铁青压低嗓门 | 陈素芬：从裤兜掏出红皮养老存折摊在桌面",
     "dialogue_lines": [
@@ -134,6 +159,13 @@
     ],
     "scene_id": "SCENE_HOME",
     "scene_name": "老小区陈素芬家客厅",
+    "required_reference_files": [
+      "CHAR_CHEN_陈素芬.png",
+      "CHAR_XU_SON_徐志强.png",
+      "CHAR_SUN_孙桂香.png",
+      "SCENE_HOME_老小区陈素芬家客厅.png"
+    ],
+    "assets_human_locked": false,
     "voice_emotion": "自然生活口语交锋",
     "actual_actions": "孙桂香：放下筷子啪地推开瓷碗，晃晃金镯子 | 徐志强：拽住陈素芬衣袖，眼神急切指向卧室",
     "dialogue_lines": [
@@ -162,6 +194,12 @@
     ],
     "scene_id": "SCENE_HOME",
     "scene_name": "老小区陈素芬家客厅",
+    "required_reference_files": [
+      "CHAR_CHEN_陈素芬.png",
+      "CHAR_SUN_孙桂香.png",
+      "SCENE_HOME_老小区陈素芬家客厅.png"
+    ],
+    "assets_human_locked": false,
     "voice_emotion": "锋利讥讽/硬气冷幽默",
     "actual_actions": "陈素芬：抽回胳膊合上存折，目光扫过一屋子白眼 | 孙桂香：拎起手提包站起身冷笑一声",
     "dialogue_lines": [
@@ -190,6 +228,12 @@
     ],
     "scene_id": "SCENE_HOME",
     "scene_name": "老小区陈素芬家客厅",
+    "required_reference_files": [
+      "CHAR_CHEN_陈素芬.png",
+      "CHAR_XU_SON_徐志强.png",
+      "SCENE_HOME_老小区陈素芬家客厅.png"
+    ],
+    "assets_human_locked": false,
     "voice_emotion": "自然生活口语交锋",
     "actual_actions": "徐志强：堵住玄关门框，伸手拦住母亲手里帆布包 | 陈素芬：弯腰从鞋柜上取下备用钥匙圈",
     "dialogue_lines": [
@@ -218,6 +262,12 @@
     ],
     "scene_id": "SCENE_HOME",
     "scene_name": "老小区陈素芬家客厅",
+    "required_reference_files": [
+      "CHAR_CHEN_陈素芬.png",
+      "CHAR_XU_SON_徐志强.png",
+      "SCENE_HOME_老小区陈素芬家客厅.png"
+    ],
+    "assets_human_locked": false,
     "voice_emotion": "锋利讥讽/硬气冷幽默",
     "actual_actions": "徐志强：嘲讽嗤笑一声，双手抱胸靠着门 | 陈素芬：把门口挂钩上的门钥匙摘下来塞回兜里",
     "dialogue_lines": [
@@ -248,6 +298,13 @@
     ],
     "scene_id": "SCENE_HOME",
     "scene_name": "老小区陈素芬家客厅",
+    "required_reference_files": [
+      "CHAR_CHEN_陈素芬.png",
+      "CHAR_XU_SON_徐志强.png",
+      "CHAR_SUN_孙桂香.png",
+      "SCENE_HOME_老小区陈素芬家客厅.png"
+    ],
+    "assets_human_locked": false,
     "voice_emotion": "自然生活口语交锋",
     "actual_actions": "徐志强：猛地睁大眼睛往前跨步去抢包 | 陈素芬：拉开门闩迈出门口，回头冷淡补一句",
     "dialogue_lines": [
@@ -276,6 +333,12 @@
     ],
     "scene_id": "SCENE_STUDIO",
     "scene_name": "老街锦绣非遗工坊",
+    "required_reference_files": [
+      "CHAR_CHEN_陈素芬.png",
+      "CHAR_ZHOU_OLD_周怀安.png",
+      "SCENE_STUDIO_老街锦绣非遗工坊.png"
+    ],
+    "assets_human_locked": false,
     "voice_emotion": "高甜拉扯/微撩暧昧",
     "actual_actions": "周怀安：双手捧着盖碗热龙井轻搁在裁床边 | 陈素芬：摸了摸裁床上铺开的上等香云纱，眉眼舒展",
     "dialogue_lines": [
@@ -304,6 +367,12 @@
     ],
     "scene_id": "SCENE_STUDIO",
     "scene_name": "老街锦绣非遗工坊",
+    "required_reference_files": [
+      "CHAR_CHEN_陈素芬.png",
+      "CHAR_ZHOU_OLD_周怀安.png",
+      "SCENE_STUDIO_老街锦绣非遗工坊.png"
+    ],
+    "assets_human_locked": false,
     "voice_emotion": "自然生活口语交锋",
     "actual_actions": "周怀安：翻开牛皮设计稿本推到她手边 | 陈素芬：戴上老花镜拿起滑粉捏在指间",
     "dialogue_lines": [
@@ -332,6 +401,12 @@
     ],
     "scene_id": "SCENE_STUDIO",
     "scene_name": "老街锦绣非遗工坊",
+    "required_reference_files": [
+      "CHAR_CHEN_陈素芬.png",
+      "CHAR_ZHOU_OLD_周怀安.png",
+      "SCENE_STUDIO_老街锦绣非遗工坊.png"
+    ],
+    "assets_human_locked": false,
     "voice_emotion": "高甜拉扯/微撩暧昧",
     "actual_actions": "周怀安：含笑推过烫金聘书与员工宿舍钥匙卡 | 陈素芬：签完大名长舒一口气，嘴角翘起微弧",
     "dialogue_lines": [
@@ -364,6 +439,14 @@
     ],
     "scene_id": "SCENE_STUDIO",
     "scene_name": "老街锦绣非遗工坊",
+    "required_reference_files": [
+      "CHAR_CHEN_陈素芬.png",
+      "CHAR_XU_SON_徐志强.png",
+      "CHAR_SUN_孙桂香.png",
+      "CHAR_ZHOU_OLD_周怀安.png",
+      "SCENE_STUDIO_老街锦绣非遗工坊.png"
+    ],
+    "assets_human_locked": false,
     "voice_emotion": "自然生活口语交锋",
     "actual_actions": "徐志强：领着孙桂香堵在玻璃门前大声嚷嚷 | 周怀安：脱下白棉手套走出工坊，挡在陈素芬身前半步",
     "dialogue_lines": [
@@ -394,6 +477,13 @@
     ],
     "scene_id": "SCENE_STUDIO",
     "scene_name": "老街锦绣非遗工坊",
+    "required_reference_files": [
+      "CHAR_CHEN_陈素芬.png",
+      "CHAR_XU_SON_徐志强.png",
+      "CHAR_SUN_孙桂香.png",
+      "SCENE_STUDIO_老街锦绣非遗工坊.png"
+    ],
+    "assets_human_locked": false,
     "voice_emotion": "自然生活口语交锋",
     "actual_actions": "孙桂香：上下打量陈素芬身上的暗纹真丝上衣，撇嘴冷哼 | 陈素芬：从随身布包抽出银行打印的十年流水清单",
     "dialogue_lines": [
@@ -422,6 +512,12 @@
     ],
     "scene_id": "SCENE_STUDIO",
     "scene_name": "老街锦绣非遗工坊",
+    "required_reference_files": [
+      "CHAR_CHEN_陈素芬.png",
+      "CHAR_SUN_孙桂香.png",
+      "SCENE_STUDIO_老街锦绣非遗工坊.png"
+    ],
+    "assets_human_locked": false,
     "voice_emotion": "锋利讥讽/硬气冷幽默",
     "actual_actions": "陈素芬：扬起流水单直指孙桂香手腕上的粗金镯 | 孙桂香：下意识缩手把袖子拉下来盖住金镯，脸色微变",
     "dialogue_lines": [
@@ -450,6 +546,12 @@
     ],
     "scene_id": "SCENE_STUDIO",
     "scene_name": "老街锦绣非遗工坊",
+    "required_reference_files": [
+      "CHAR_CHEN_陈素芬.png",
+      "CHAR_ZHOU_OLD_周怀安.png",
+      "SCENE_STUDIO_老街锦绣非遗工坊.png"
+    ],
+    "assets_human_locked": false,
     "voice_emotion": "自然生活口语交锋",
     "actual_actions": "高定客户林女士：急匆匆拎着礼盒推门进来，眉头紧锁 | 周怀安：侧身抬手请出陈素芬，语气笃定",
     "dialogue_lines": [
@@ -478,6 +580,12 @@
     ],
     "scene_id": "SCENE_STUDIO",
     "scene_name": "老街锦绣非遗工坊",
+    "required_reference_files": [
+      "CHAR_CHEN_陈素芬.png",
+      "CHAR_SUN_孙桂香.png",
+      "SCENE_STUDIO_老街锦绣非遗工坊.png"
+    ],
+    "assets_human_locked": false,
     "voice_emotion": "高甜拉扯/微撩暧昧",
     "actual_actions": "孙桂香：站在门口还没走，噗嗤笑出声捂嘴挑刺 | 陈素芬：只用两指捏起肩线暗褶，拿起珠针",
     "dialogue_lines": [
@@ -504,6 +612,11 @@
     ],
     "scene_id": "SCENE_STUDIO",
     "scene_name": "老街锦绣非遗工坊",
+    "required_reference_files": [
+      "CHAR_CHEN_陈素芬.png",
+      "SCENE_STUDIO_老街锦绣非遗工坊.png"
+    ],
+    "assets_human_locked": false,
     "voice_emotion": "自然生活口语交锋",
     "actual_actions": "林女士：睁大眼睛盯着半小时修整完的立体腰线，赞叹连连 | 陈素芬：合上裁缝剪轻轻扫向门口呆住的母子俩",
     "dialogue_lines": [
@@ -532,6 +645,12 @@
     ],
     "scene_id": "SCENE_HOME",
     "scene_name": "老小区陈素芬家客厅",
+    "required_reference_files": [
+      "CHAR_CHEN_陈素芬.png",
+      "CHAR_XU_SON_徐志强.png",
+      "SCENE_HOME_老小区陈素芬家客厅.png"
+    ],
+    "assets_human_locked": false,
     "voice_emotion": "自然生活口语交锋",
     "actual_actions": "徐志强：看着防盗门上新换的密码锁，用力砸门大喊 | 陈素芬：跟街道调解员并肩走出电梯，亮出红章租赁合同",
     "dialogue_lines": [
@@ -560,6 +679,12 @@
     ],
     "scene_id": "SCENE_HOME",
     "scene_name": "老小区陈素芬家客厅",
+    "required_reference_files": [
+      "CHAR_CHEN_陈素芬.png",
+      "CHAR_SUN_孙桂香.png",
+      "SCENE_HOME_老小区陈素芬家客厅.png"
+    ],
+    "assets_human_locked": false,
     "voice_emotion": "自然生活口语交锋",
     "actual_actions": "孙桂香：叉着腰挡在过道中央，大嗓门招来左邻右舍 | 陈素芬：面不改色打开手机扩音器播放小区大群语音",
     "dialogue_lines": [
@@ -590,6 +715,13 @@
     ],
     "scene_id": "SCENE_HOME",
     "scene_name": "老小区陈素芬家客厅",
+    "required_reference_files": [
+      "CHAR_CHEN_陈素芬.png",
+      "CHAR_XU_SON_徐志强.png",
+      "CHAR_SUN_孙桂香.png",
+      "SCENE_HOME_老小区陈素芬家客厅.png"
+    ],
+    "assets_human_locked": false,
     "voice_emotion": "高甜拉扯/微撩暧昧",
     "actual_actions": "邻居王大妈：端着菜篮子走上前拍手笑出声 | 徐志强：被邻居指点得脸上挂不住，拽住母亲胳膊压低声音",
     "dialogue_lines": [
@@ -618,6 +750,12 @@
     ],
     "scene_id": "SCENE_MEDIATION",
     "scene_name": "街道社区调解室",
+    "required_reference_files": [
+      "CHAR_CHEN_陈素芬.png",
+      "CHAR_XU_SON_徐志强.png",
+      "SCENE_MEDIATION_街道社区调解室.png"
+    ],
+    "assets_human_locked": false,
     "voice_emotion": "自然生活口语交锋",
     "actual_actions": "社区调解员：翻开双方签字确认的调解卷宗推向桌心 | 徐志强：硬着头皮把纸条往桌角缩了缩，支吾着开口",
     "dialogue_lines": [
@@ -646,6 +784,12 @@
     ],
     "scene_id": "SCENE_MEDIATION",
     "scene_name": "街道社区调解室",
+    "required_reference_files": [
+      "CHAR_CHEN_陈素芬.png",
+      "CHAR_SUN_孙桂香.png",
+      "SCENE_MEDIATION_街道社区调解室.png"
+    ],
+    "assets_human_locked": false,
     "voice_emotion": "自然生活口语交锋",
     "actual_actions": "陈素芬：戴好老花镜拿出装订工整的转账备注单 | 孙桂香：脸色发白拍着桌面站起身",
     "dialogue_lines": [
@@ -674,6 +818,12 @@
     ],
     "scene_id": "SCENE_MEDIATION",
     "scene_name": "街道社区调解室",
+    "required_reference_files": [
+      "CHAR_CHEN_陈素芬.png",
+      "CHAR_SUN_孙桂香.png",
+      "SCENE_MEDIATION_街道社区调解室.png"
+    ],
+    "assets_human_locked": false,
     "voice_emotion": "高甜拉扯/微撩暧昧",
     "actual_actions": "陈素芬：推回茶杯微微一笑，话锋绵里藏针",
     "dialogue_lines": [
@@ -699,6 +849,11 @@
     ],
     "scene_id": "SCENE_MEDIATION",
     "scene_name": "街道社区调解室",
+    "required_reference_files": [
+      "CHAR_CHEN_陈素芬.png",
+      "SCENE_MEDIATION_街道社区调解室.png"
+    ],
+    "assets_human_locked": false,
     "voice_emotion": "自然生活口语交锋",
     "actual_actions": "调解员：盖下公章递出民事确认书",
     "dialogue_lines": [
@@ -726,6 +881,12 @@
     ],
     "scene_id": "SCENE_STUDIO",
     "scene_name": "老街锦绣非遗工坊",
+    "required_reference_files": [
+      "CHAR_CHEN_陈素芬.png",
+      "CHAR_ZHOU_OLD_周怀安.png",
+      "SCENE_STUDIO_老街锦绣非遗工坊.png"
+    ],
+    "assets_human_locked": false,
     "voice_emotion": "爆发质问/情绪压迫",
     "actual_actions": "陈素芬：借着门口路灯推开玻璃门，忽然僵在漆黑大厅前 | 周怀安：迅速按下壁灯开关，照亮裁床边鬼祟黑影",
     "dialogue_lines": [
@@ -758,6 +919,14 @@
     ],
     "scene_id": "SCENE_STUDIO",
     "scene_name": "老街锦绣非遗工坊",
+    "required_reference_files": [
+      "CHAR_CHEN_陈素芬.png",
+      "CHAR_XU_SON_徐志强.png",
+      "CHAR_SUN_孙桂香.png",
+      "CHAR_ZHOU_OLD_周怀安.png",
+      "SCENE_STUDIO_老街锦绣非遗工坊.png"
+    ],
+    "assets_human_locked": false,
     "voice_emotion": "高甜拉扯/微撩暧昧",
     "actual_actions": "孙桂香：攥着剪坏的香云纱衣袖，吓得甩掉布料 | 徐志强：拉着亲家母往角落退，慌张冲陈素芬赔笑",
     "dialogue_lines": [
@@ -784,6 +953,11 @@
     ],
     "scene_id": "SCENE_STUDIO",
     "scene_name": "老街锦绣非遗工坊",
+    "required_reference_files": [
+      "CHAR_CHEN_陈素芬.png",
+      "SCENE_STUDIO_老街锦绣非遗工坊.png"
+    ],
+    "assets_human_locked": false,
     "voice_emotion": "爆发质问/情绪压迫",
     "actual_actions": "陈素芬：指尖抚过被剪破的苏绣衣襟，眼神发冷 | 公安民警：推开大门亮出执勤证件走近裁床前",
     "dialogue_lines": [
@@ -814,6 +988,13 @@
     ],
     "scene_id": "SCENE_MEDIATION",
     "scene_name": "街道社区调解室",
+    "required_reference_files": [
+      "CHAR_CHEN_陈素芬.png",
+      "CHAR_XU_SON_徐志强.png",
+      "CHAR_SUN_孙桂香.png",
+      "SCENE_MEDIATION_街道社区调解室.png"
+    ],
+    "assets_human_locked": false,
     "voice_emotion": "自然生活口语交锋",
     "actual_actions": "徐志强：眼眶通红蹲在长椅前，抓住母亲大衣摆 | 陈素芬：轻轻抽出衣摆往后退了半步，看着儿子的头顶",
     "dialogue_lines": [
@@ -844,6 +1025,13 @@
     ],
     "scene_id": "SCENE_MEDIATION",
     "scene_name": "街道社区调解室",
+    "required_reference_files": [
+      "CHAR_CHEN_陈素芬.png",
+      "CHAR_XU_SON_徐志强.png",
+      "CHAR_ZHOU_OLD_周怀安.png",
+      "SCENE_MEDIATION_街道社区调解室.png"
+    ],
+    "assets_human_locked": false,
     "voice_emotion": "自然生活口语交锋",
     "actual_actions": "徐志强：猛地抬起头嘴唇发抖，眼神满是惊慌躲闪 | 陈素芬：从布包抽出一张谅解书草稿，却捏在手里 | 徐志强：喜出望外连连点头往衣兜掏手机",
     "dialogue_lines": [
@@ -871,6 +1059,11 @@
     ],
     "scene_id": "SCENE_MEDIATION",
     "scene_name": "街道社区调解室",
+    "required_reference_files": [
+      "CHAR_CHEN_陈素芬.png",
+      "SCENE_MEDIATION_街道社区调解室.png"
+    ],
+    "assets_human_locked": false,
     "voice_emotion": "自然生活口语交锋",
     "actual_actions": "陈素芬：收起草稿指了指里面大厅",
     "dialogue_lines": [
@@ -898,6 +1091,12 @@
     ],
     "scene_id": "SCENE_STUDIO",
     "scene_name": "老街锦绣非遗工坊",
+    "required_reference_files": [
+      "CHAR_CHEN_陈素芬.png",
+      "CHAR_ZHOU_OLD_周怀安.png",
+      "SCENE_STUDIO_老街锦绣非遗工坊.png"
+    ],
+    "assets_human_locked": false,
     "voice_emotion": "高甜拉扯/微撩暧昧",
     "actual_actions": "主持人：手举礼仪话筒微笑面向主台中央 | 陈素芬：身着靛青暗花改良旗袍，从容走上主台",
     "dialogue_lines": [
@@ -926,6 +1125,12 @@
     ],
     "scene_id": "SCENE_STUDIO",
     "scene_name": "老街锦绣非遗工坊",
+    "required_reference_files": [
+      "CHAR_CHEN_陈素芬.png",
+      "CHAR_ZHOU_OLD_周怀安.png",
+      "SCENE_STUDIO_老街锦绣非遗工坊.png"
+    ],
+    "assets_human_locked": false,
     "voice_emotion": "高甜拉扯/微撩暧昧",
     "actual_actions": "周怀安：手捧一枝素雅玉兰站在身侧微笑鼓掌 | 台下观众甲：坐在前排拿着手机连拍不止，激动小声赞叹",
     "dialogue_lines": [
@@ -952,6 +1157,11 @@
     ],
     "scene_id": "SCENE_HOME",
     "scene_name": "老小区陈素芬家客厅",
+    "required_reference_files": [
+      "CHAR_CHEN_陈素芬.png",
+      "SCENE_HOME_老小区陈素芬家客厅.png"
+    ],
+    "assets_human_locked": false,
     "voice_emotion": "自然生活口语交锋",
     "actual_actions": "陈素芬：接过金剪刀奖杯，冲台下温和点头致意",
     "dialogue_lines": [
@@ -979,6 +1189,12 @@
     ],
     "scene_id": "SCENE_STUDIO",
     "scene_name": "老街锦绣非遗工坊",
+    "required_reference_files": [
+      "CHAR_CHEN_陈素芬.png",
+      "CHAR_ZHOU_OLD_周怀安.png",
+      "SCENE_STUDIO_老街锦绣非遗工坊.png"
+    ],
+    "assets_human_locked": false,
     "voice_emotion": "高甜拉扯/微撩暧昧",
     "actual_actions": "周怀安：把热白茶摆上小藤桌，推近一碟核桃酥 | 陈素芬：喝了一口温热白茶，迎着晨光笑出眼角温柔细纹",
     "dialogue_lines": [
@@ -1007,6 +1223,12 @@
     ],
     "scene_id": "SCENE_STUDIO",
     "scene_name": "老街锦绣非遗工坊",
+    "required_reference_files": [
+      "CHAR_CHEN_陈素芬.png",
+      "CHAR_ZHOU_OLD_周怀安.png",
+      "SCENE_STUDIO_老街锦绣非遗工坊.png"
+    ],
+    "assets_human_locked": false,
     "voice_emotion": "自然生活口语交锋",
     "actual_actions": "实习生小雅：抱着一叠新到的订单快递单跑上露台，语气兴奋 | 陈素芬：挽起袖口起身拎起裁衣皮尺，眼里满是光亮",
     "dialogue_lines": [
@@ -1033,6 +1255,11 @@
     ],
     "scene_id": "SCENE_STUDIO",
     "scene_name": "老街锦绣非遗工坊",
+    "required_reference_files": [
+      "CHAR_ZHOU_OLD_周怀安.png",
+      "SCENE_STUDIO_老街锦绣非遗工坊.png"
+    ],
+    "assets_human_locked": false,
     "voice_emotion": "高甜拉扯/微撩暧昧",
     "actual_actions": "周怀安：无奈笑着站起身整理对襟盘扣，提步跟上",
     "dialogue_lines": [

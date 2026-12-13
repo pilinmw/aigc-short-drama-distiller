@@ -18,6 +18,12 @@
     ],
     "scene_id": "SCENE_WORKSHOP",
     "scene_name": "老街苏绣修复馆",
+    "required_reference_files": [
+      "CHAR_SHEN_沈清隅.png",
+      "CHAR_XU_许思曼.png",
+      "SCENE_WORKSHOP_老街苏绣修复馆.png"
+    ],
+    "assets_human_locked": false,
     "voice_emotion": "高甜拉扯/微撩暧昧",
     "actual_actions": "许思曼：把牛皮纸袋甩上绣桌 | 沈清隅：捏着放大镜凑近绸面 | 沈清隅：合上放大镜推回纸袋",
     "dialogue_lines": [
@@ -51,6 +57,14 @@
     ],
     "scene_id": "SCENE_WORKSHOP",
     "scene_name": "老街苏绣修复馆",
+    "required_reference_files": [
+      "CHAR_SHEN_沈清隅.png",
+      "CHAR_GU_顾砚白.png",
+      "CHAR_ZHOU_周骁.png",
+      "CHAR_XU_许思曼.png",
+      "SCENE_WORKSHOP_老街苏绣修复馆.png"
+    ],
+    "assets_human_locked": false,
     "voice_emotion": "锋利讥讽/硬气冷幽默",
     "actual_actions": "许思曼：抱胸斜睨，冷笑一声 | 周骁：推门放豆浆，挡住她视线 | 顾砚白：迈进门槛，摘下金丝眼镜",
     "dialogue_lines": [
@@ -82,6 +96,13 @@
     ],
     "scene_id": "SCENE_WORKSHOP",
     "scene_name": "老街苏绣修复馆",
+    "required_reference_files": [
+      "CHAR_SHEN_沈清隅.png",
+      "CHAR_GU_顾砚白.png",
+      "CHAR_ZHOU_周骁.png",
+      "SCENE_WORKSHOP_老街苏绣修复馆.png"
+    ],
+    "assets_human_locked": false,
     "voice_emotion": "高甜拉扯/微撩暧昧",
     "actual_actions": "顾砚白：俯身敲响墙角静音加湿器 | 沈清隅：抽出检测单递到他手背前 | 周骁：咬着豆沙包指住顾砚白",
     "dialogue_lines": [
@@ -113,6 +134,13 @@
     ],
     "scene_id": "SCENE_WORKSHOP",
     "scene_name": "老街苏绣修复馆",
+    "required_reference_files": [
+      "CHAR_SHEN_沈清隅.png",
+      "CHAR_GU_顾砚白.png",
+      "CHAR_XU_许思曼.png",
+      "SCENE_WORKSHOP_老街苏绣修复馆.png"
+    ],
+    "assets_human_locked": false,
     "voice_emotion": "高甜拉扯/微撩暧昧",
     "actual_actions": "顾砚白：耳尖泛红，迅速戴回眼镜 | 沈清隅：递上干毛巾擦他肩头水珠 | 许思曼：举手机咔嚓拍向加湿器",
     "dialogue_lines": [
@@ -146,6 +174,14 @@
     ],
     "scene_id": "SCENE_WORKSHOP",
     "scene_name": "老街苏绣修复馆",
+    "required_reference_files": [
+      "CHAR_SHEN_沈清隅.png",
+      "CHAR_GU_顾砚白.png",
+      "CHAR_ZHOU_周骁.png",
+      "CHAR_XU_许思曼.png",
+      "SCENE_WORKSHOP_老街苏绣修复馆.png"
+    ],
+    "assets_human_locked": false,
     "voice_emotion": "高甜拉扯/微撩暧昧",
     "actual_actions": "周骁：抬臂挡住手机，露出虎牙笑 | 许思曼：退后半步拽住顾砚白袖口 | 顾砚白：抽回袖口，低头理了理腕表",
     "dialogue_lines": [
@@ -179,6 +215,14 @@
     ],
     "scene_id": "SCENE_WORKSHOP",
     "scene_name": "老街苏绣修复馆",
+    "required_reference_files": [
+      "CHAR_SHEN_沈清隅.png",
+      "CHAR_GU_顾砚白.png",
+      "CHAR_ZHOU_周骁.png",
+      "CHAR_XU_许思曼.png",
+      "SCENE_WORKSHOP_老街苏绣修复馆.png"
+    ],
+    "assets_human_locked": false,
     "voice_emotion": "锋利讥讽/硬气冷幽默",
     "actual_actions": "沈清隅：捧起搪瓷缸喝了口温茶 | 顾砚白：喉结轻滚，冷眼扫向许思曼 | 周骁：靠着门框冲沈清隅竖拇指",
     "dialogue_lines": [
@@ -210,6 +254,13 @@
     ],
     "scene_id": "SCENE_HALL",
     "scene_name": "清河古建展陈大厅",
+    "required_reference_files": [
+      "CHAR_SHEN_沈清隅.png",
+      "CHAR_ZHOU_周骁.png",
+      "CHAR_XU_许思曼.png",
+      "SCENE_HALL_清河古建展陈大厅.png"
+    ],
+    "assets_human_locked": false,
     "voice_emotion": "高甜拉扯/微撩暧昧",
     "actual_actions": "周骁：蹲下身替沈清隅系紧护腕 | 沈清隅：缩回半寸手腕，小声嘀咕 | 周骁：凑近半寸咧嘴露出小虎牙",
     "dialogue_lines": [
@@ -241,6 +292,13 @@
     ],
     "scene_id": "SCENE_HALL",
     "scene_name": "清河古建展陈大厅",
+    "required_reference_files": [
+      "CHAR_SHEN_沈清隅.png",
+      "CHAR_GU_顾砚白.png",
+      "CHAR_ZHOU_周骁.png",
+      "SCENE_HALL_清河古建展陈大厅.png"
+    ],
+    "assets_human_locked": false,
     "voice_emotion": "高甜拉扯/微撩暧昧",
     "actual_actions": "顾砚白：走近三步，捏紧手里激光笔 | 周骁：起身拍衣领，贴近顾砚白低笑 | 顾砚白：下颌绷紧，拽起沈清隅布包带",
     "dialogue_lines": [
@@ -270,6 +328,12 @@
     ],
     "scene_id": "SCENE_HALL",
     "scene_name": "清河古建展陈大厅",
+    "required_reference_files": [
+      "CHAR_SHEN_沈清隅.png",
+      "CHAR_GU_顾砚白.png",
+      "SCENE_HALL_清河古建展陈大厅.png"
+    ],
+    "assets_human_locked": false,
     "voice_emotion": "自然生活口语交锋",
     "actual_actions": "沈清隅：揉着酸痛脖颈缓缓抬眸 | 顾砚白：别过脸把热纸袋搁上她膝头 | 沈清隅：拆开纸袋，指尖点向无姜醋包",
     "dialogue_lines": [
@@ -299,6 +363,12 @@
     ],
     "scene_id": "SCENE_HALL",
     "scene_name": "清河古建展陈大厅",
+    "required_reference_files": [
+      "CHAR_GU_顾砚白.png",
+      "CHAR_ZHOU_周骁.png",
+      "SCENE_HALL_清河古建展陈大厅.png"
+    ],
+    "assets_human_locked": false,
     "voice_emotion": "自然生活口语交锋",
     "actual_actions": "顾砚白：目光飘向吊灯，推了推眼镜 | 周骁：探进半个脑袋晃晃牛奶杯 | 顾砚白：抄起桌边卷尺指住周骁胸口",
     "dialogue_lines": [
@@ -330,6 +400,13 @@
     ],
     "scene_id": "SCENE_HALL",
     "scene_name": "清河古建展陈大厅",
+    "required_reference_files": [
+      "CHAR_SHEN_沈清隅.png",
+      "CHAR_GU_顾砚白.png",
+      "CHAR_XU_许思曼.png",
+      "SCENE_HALL_清河古建展陈大厅.png"
+    ],
+    "assets_human_locked": false,
     "voice_emotion": "自然生活口语交锋",
     "actual_actions": "许思曼：攥着无线话筒对评委席哽咽 | 沈清隅：步上主台接过工作人员立麦 | 许思曼：冲向展柜用力拍打玻璃盖",
     "dialogue_lines": [
@@ -361,6 +438,13 @@
     ],
     "scene_id": "SCENE_HALL",
     "scene_name": "清河古建展陈大厅",
+    "required_reference_files": [
+      "CHAR_SHEN_沈清隅.png",
+      "CHAR_GU_顾砚白.png",
+      "CHAR_XU_许思曼.png",
+      "SCENE_HALL_清河古建展陈大厅.png"
+    ],
+    "assets_human_locked": false,
     "voice_emotion": "高甜拉扯/微撩暧昧",
     "actual_actions": "顾砚白：走上主台按下显微投影开关 | 沈清隅：按下遥控器放大内衬投上大屏 | 全场评委：哄堂大笑，主任啪地合上本子",
     "dialogue_lines": [
@@ -390,6 +474,12 @@
     ],
     "scene_id": "SCENE_ALLEY",
     "scene_name": "青砖老街雨夜门廊",
+    "required_reference_files": [
+      "CHAR_SHEN_沈清隅.png",
+      "CHAR_GU_顾砚白.png",
+      "SCENE_ALLEY_青砖老街雨夜门廊.png"
+    ],
+    "assets_human_locked": false,
     "voice_emotion": "高甜拉扯/微撩暧昧",
     "actual_actions": "沈清隅：蹲在廊下抢收滴水的青竹绣绷 | 顾砚白：撑黑骨伞遮在她头顶，左肩湿透 | 沈清隅：仰眸看他睫毛挂雨，轻声问",
     "dialogue_lines": [
@@ -421,6 +511,13 @@
     ],
     "scene_id": "SCENE_ALLEY",
     "scene_name": "青砖老街雨夜门廊",
+    "required_reference_files": [
+      "CHAR_SHEN_沈清隅.png",
+      "CHAR_GU_顾砚白.png",
+      "CHAR_ZHOU_周骁.png",
+      "SCENE_ALLEY_青砖老街雨夜门廊.png"
+    ],
+    "assets_human_locked": false,
     "voice_emotion": "锋利讥讽/硬气冷幽默",
     "actual_actions": "顾砚白：垂眸对视，喉结微滚强装平静 | 周骁：披橙色雨衣大步冲来撑起折叠篷 | 顾砚白：冷脸拽住周骁后领往雨里推",
     "dialogue_lines": [
@@ -450,6 +547,12 @@
     ],
     "scene_id": "SCENE_WORKSHOP",
     "scene_name": "老街苏绣修复馆",
+    "required_reference_files": [
+      "CHAR_SHEN_沈清隅.png",
+      "CHAR_ZHOU_周骁.png",
+      "SCENE_WORKSHOP_老街苏绣修复馆.png"
+    ],
+    "assets_human_locked": false,
     "voice_emotion": "高甜拉扯/微撩暧昧",
     "actual_actions": "周骁：坐矮凳笨手笨脚把青丝缠成球 | 沈清隅：接过死结线团忍笑绕回木轴 | 周骁：凑近绣案撑下巴直勾勾看她",
     "dialogue_lines": [
@@ -479,6 +582,12 @@
     ],
     "scene_id": "SCENE_WORKSHOP",
     "scene_name": "老街苏绣修复馆",
+    "required_reference_files": [
+      "CHAR_SHEN_沈清隅.png",
+      "CHAR_GU_顾砚白.png",
+      "SCENE_WORKSHOP_老街苏绣修复馆.png"
+    ],
+    "assets_human_locked": false,
     "voice_emotion": "自然生活口语交锋",
     "actual_actions": "顾砚白：拎厚蓝图敲门，眼底泛起青黑 | 沈清隅：翻开蓝图扉页，指尖忽然停住 | 顾砚白：耳根瞬间通红，一把抽走废纸",
     "dialogue_lines": [
@@ -510,6 +619,13 @@
     ],
     "scene_id": "SCENE_WORKSHOP",
     "scene_name": "老街苏绣修复馆",
+    "required_reference_files": [
+      "CHAR_SHEN_沈清隅.png",
+      "CHAR_GU_顾砚白.png",
+      "CHAR_XU_许思曼.png",
+      "SCENE_WORKSHOP_老街苏绣修复馆.png"
+    ],
+    "assets_human_locked": false,
     "voice_emotion": "爆发质问/情绪压迫",
     "actual_actions": "刘总：捧檀木锦盒满头大汗连连鞠躬 | 沈清隅：不紧不慢戴上白棉手套没接盒 | 刘总：掏笔点头，忽然听见门口脚步声",
     "dialogue_lines": [
@@ -541,6 +657,13 @@
     ],
     "scene_id": "SCENE_WORKSHOP",
     "scene_name": "老街苏绣修复馆",
+    "required_reference_files": [
+      "CHAR_SHEN_沈清隅.png",
+      "CHAR_GU_顾砚白.png",
+      "CHAR_ZHOU_周骁.png",
+      "SCENE_WORKSHOP_老街苏绣修复馆.png"
+    ],
+    "assets_human_locked": false,
     "voice_emotion": "高甜拉扯/微撩暧昧",
     "actual_actions": "顾砚白：双手插兜走近，目光扫过条款 | 周骁：倚门吹口哨晃晃巡护登记本 | 沈清隅：签完名侧头瞥向身旁装酷的人",
     "dialogue_lines": [
@@ -570,6 +693,12 @@
     ],
     "scene_id": "SCENE_WORKSHOP",
     "scene_name": "老街苏绣修复馆",
+    "required_reference_files": [
+      "CHAR_SHEN_沈清隅.png",
+      "CHAR_ZHOU_周骁.png",
+      "SCENE_WORKSHOP_老街苏绣修复馆.png"
+    ],
+    "assets_human_locked": false,
     "voice_emotion": "高甜拉扯/微撩暧昧",
     "actual_actions": "周骁：拧开冰镇橘子汽水递给她一瓶 | 沈清隅：握着冰瓶指尖轻轻摩挲瓶壁 | 周骁：仰头迎晚霞笑出虎牙，眼神柔下",
     "dialogue_lines": [
@@ -601,6 +730,13 @@
     ],
     "scene_id": "SCENE_WORKSHOP",
     "scene_name": "老街苏绣修复馆",
+    "required_reference_files": [
+      "CHAR_SHEN_沈清隅.png",
+      "CHAR_GU_顾砚白.png",
+      "CHAR_ZHOU_周骁.png",
+      "SCENE_WORKSHOP_老街苏绣修复馆.png"
+    ],
+    "assets_human_locked": false,
     "voice_emotion": "自然生活口语交锋",
     "actual_actions": "沈清隅：嘴角弯起真诚弧度轻轻点头 | 周骁：猛起身拍裤腿，冲大杉树后大喊 | 顾砚白：僵着步子转出树影，攥皱两张票",
     "dialogue_lines": [
@@ -630,6 +766,12 @@
     ],
     "scene_id": "SCENE_ALLEY",
     "scene_name": "青砖老街雨夜门廊",
+    "required_reference_files": [
+      "CHAR_SHEN_沈清隅.png",
+      "CHAR_GU_顾砚白.png",
+      "SCENE_ALLEY_青砖老街雨夜门廊.png"
+    ],
+    "assets_human_locked": false,
     "voice_emotion": "高甜拉扯/微撩暧昧",
     "actual_actions": "沈清隅：抱臂歪头笑看他，故意接茬 | 顾砚白：摘下眼镜捏在指间，耳尖红透 | 沈清隅：勾起他垂在身侧的大衣衣角",
     "dialogue_lines": [
@@ -661,6 +803,13 @@
     ],
     "scene_id": "SCENE_ALLEY",
     "scene_name": "青砖老街雨夜门廊",
+    "required_reference_files": [
+      "CHAR_SHEN_沈清隅.png",
+      "CHAR_GU_顾砚白.png",
+      "CHAR_ZHOU_周骁.png",
+      "SCENE_ALLEY_青砖老街雨夜门廊.png"
+    ],
+    "assets_human_locked": false,
     "voice_emotion": "高甜拉扯/微撩暧昧",
     "actual_actions": "顾砚白：反手握住她微凉指尖，嗓音发哑 | 周骁：推共享单车路过，按响清脆车铃 | 沈清隅：弯腰笑出声，反手回握顾砚白掌心",
     "dialogue_lines": [
@@ -694,6 +843,14 @@
     ],
     "scene_id": "SCENE_WORKSHOP",
     "scene_name": "老街苏绣修复馆",
+    "required_reference_files": [
+      "CHAR_SHEN_沈清隅.png",
+      "CHAR_GU_顾砚白.png",
+      "CHAR_ZHOU_周骁.png",
+      "CHAR_XU_许思曼.png",
+      "SCENE_WORKSHOP_老街苏绣修复馆.png"
+    ],
+    "assets_human_locked": false,
     "voice_emotion": "高甜拉扯/微撩暧昧",
     "actual_actions": "沈清隅：将联合工作室木牌端正挂上铜钩 | 顾砚白：系着白围裙蹲地帮她拆丝线箱 | 周骁：提着四杯热豆浆踢门，笑得得意",
     "dialogue_lines": [
@@ -725,6 +882,13 @@
     ],
     "scene_id": "SCENE_WORKSHOP",
     "scene_name": "老街苏绣修复馆",
+    "required_reference_files": [
+      "CHAR_SHEN_沈清隅.png",
+      "CHAR_GU_顾砚白.png",
+      "CHAR_ZHOU_周骁.png",
+      "SCENE_WORKSHOP_老街苏绣修复馆.png"
+    ],
+    "assets_human_locked": false,
     "voice_emotion": "高甜拉扯/微撩暧昧",
     "actual_actions": "沈清隅：递给顾砚白半杯豆浆，微笑举杯 | 顾砚白：唇角微扬碰了碰她手背 | 周骁：捂着眼睛连退两步夸张大笑",
     "dialogue_lines": [

@@ -35,7 +35,8 @@ aigc-short-drama/
 ├── examples/                                     # 2 套完整 12 集标准对白翻版实测全套产出物（0顺口溜！）
 │   ├── case1_romcom_chemistry_remake/            # 实测一：直爽男二 × 含蓄女一 × 高冷颜值男一 都市轻喜甜爽翻版
 │   └── case2_midlife_family_remake/              # 实测二：40-50岁中老年家长里短 × 市井冷幽默硬气反击翻版
-└── automation_workbench/                         # n8n 可视化多AI自动化编排流与 Python 微服务后端
+└── automation_workbench/                         # n8n 可视化流水线 + 员工零代码三闸门制片台
+    ├── studio.html                               # ① 拖入原剧TXT傻瓜入口 -> ② 审剧本 -> ③ 逐张定妆锁死防烧钱 -> ④ 一键下ZIP
     ├── server.py
     ├── n8n_short_drama_workflow.json
     └── workflow_upgrade_flowchart.png

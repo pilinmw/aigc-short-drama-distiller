@@ -13,8 +13,10 @@ aigc-short-drama-distiller 全链路严苛自测套件 (run_self_test.py)
 from __future__ import annotations
 
 import json
+import shutil
 import sys
 import tempfile
+import zipfile
 from pathlib import Path
 
 SCRIPTS_DIR = Path(__file__).resolve().parent
@@ -169,13 +171,105 @@ def test_5_non_repeater_storyboard_pack() -> None:
             )
 
 
+def test_6_three_gate_studio_workflow() -> None:
+    wb_dir = REPO_ROOT / "automation_workbench"
+    sys.path.insert(0, str(wb_dir))
+    import server as wb_srv  # noqa: E402
+
+    # 1x1 valid transparent PNG base64
+    sample_png_b64 = (
+        "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII="
+    )
+
+    real_asr_path = Path(
+        "/Users/yanglingxiao/.gemini/antigravity/brain/31e37485-167d-42b7-b5aa-5868005ff7cd/.user_uploaded/media_1796958335577_21e5d3be.txt"
+    )
+    src_text = real_asr_path.read_text(encoding="utf-8", errors="replace") if real_asr_path.exists() else wb_srv.SYNTHETIC_SAMPLE_SOURCE
+
+    job = wb_srv.studio_gate1_create(
+        {
+            "source_filename": "真实上传原剧测试.txt",
+            "source_text": src_text,
+            "viral_highlights": "直爽男二喜欢含蓄女一、男一帅且吃醋、台词搞笑",
+            "target_audience": "年轻都市甜爽与搞笑受众",
+            "target_episodes": 12,
+            "via_n8n": True,
+        }
+    )
+    job_id = job["job_id"]
+    jdir = wb_srv.JOBS_ROOT / job_id
+    try:
+        assert_true(job["source_metrics"]["total_spoken_chars"] > 100, "未正确测出上传原剧基线字数")
+        assert_true(not job["gate1_approved"], "新建任务不应该跳过人工审核1")
+
+        # 未过闸门1与闸门2直接编译必须报错拦截
+        blocked_g1 = False
+        try:
+            wb_srv.studio_gate3_compile({"job_id": job_id})
+        except wb_srv.GateBlockedError:
+            blocked_g1 = True
+        assert_true(blocked_g1, "未过人工卡点1却放行编译了！")
+
+        # 过闸门1（人工确认剧本）
+        job = wb_srv.studio_gate1_save_approve({"job_id": job_id, "approve": True})
+        assert_true(job["gate1_approved"], "闸门1放行状态未保存")
+
+        # 闸门2仅确认1张图时仍必须拦截防烧钱！
+        first_char = job["assets_bible"]["characters"][0]["id"]
+        job = wb_srv.studio_gate2_update_asset(
+            {
+                "job_id": job_id,
+                "asset_type": "char",
+                "asset_id": first_char,
+                "action": "upload",
+                "data_url": sample_png_b64,
+            }
+        )
+        blocked_g2 = False
+        try:
+            wb_srv.studio_gate3_compile({"job_id": job_id})
+        except wb_srv.GateBlockedError:
+            blocked_g2 = True
+        assert_true(blocked_g2, "定妆照未全部确认锁定却放行了！防烧钱硬锁失效")
+
+        # 全部勾选锁定后再编译打包 .zip
+        job = wb_srv.studio_gate2_update_asset({"job_id": job_id, "action": "approve_all", "approved": True})
+        assert_true(job["asset_lock_progress"]["all_locked"], "全选锁定失败")
+
+        final_job = wb_srv.studio_gate3_compile({"job_id": job_id})
+        assert_true(final_job["gate3_compiled"], "闸门3编译未置位")
+        zip_p = jdir / final_job["zip_filename"]
+        assert_true(zip_p.exists(), f"未找到输出 ZIP: {zip_p}")
+
+        with zipfile.ZipFile(zip_p, "r") as zf:
+            names = zf.namelist()
+            assert_true("01_合规翻版标准剧本与查重单/翻版标准剧本.txt" in names, "ZIP缺剧本")
+            assert_true(
+                "03_全剧15秒视频模型投喂表(Excel飞书直接打开).csv" in names,
+                "ZIP缺15秒飞书CSV表",
+            )
+            png_files = [n for n in names if n.startswith("02_已人工锁定角色与场景定妆图/") and n.endswith(".png")]
+            assert_true(len(png_files) >= 1, f"ZIP未打包上传的真实PNG定妆图: {names}")
+            csv_text = zf.read("03_全剧15秒视频模型投喂表(Excel飞书直接打开).csv").decode("utf-8-sig")
+            assert_true("本镜必传定妆垫图文件" in csv_text and ".png" in csv_text, "CSV表未包含真实定妆垫图文件列名或PNG引用")
+
+        print(
+            f"[PASS] 6. 三闸门防烧钱工作台闭环验证通过："
+            f"原剧测出 {job['source_metrics']['total_spoken_chars']} 字 + 未锁定定妆照成功拦截 + 全部锁定后产出完整 ZIP（含真PNG定妆图与必传垫图CSV）"
+        )
+    finally:
+        if jdir.exists():
+            shutil.rmtree(jdir, ignore_errors=True)
+
+
 def main() -> None:
     test_1_source_analyzer_dual_format()
     test_2_examples_remakes_pass()
     test_3_reject_doggerel()
     test_4_reject_unshootable_and_banned()
     test_5_non_repeater_storyboard_pack()
-    print("\n全部 5 项全链路严苛自测 PASS！")
+    test_6_three_gate_studio_workflow()
+    print("\n全部 6 项全链路严苛自测 PASS！")
 
 
 if __name__ == "__main__":
