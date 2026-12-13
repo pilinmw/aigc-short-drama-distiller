@@ -82,20 +82,58 @@ def run_json_script(cmd: list[str]) -> dict:
     return {"status": "FAIL", "raw": out, "stderr": proc.stderr, "returncode": proc.returncode}
 
 
-def curl_post_json(url: str, headers: dict[str, str], payload: dict, timeout: int = 90) -> dict:
+def curl_request_json(method: str, url: str, headers: dict[str, str], payload: dict | None = None, timeout: int = 90) -> dict:
     cfg_lines = []
     for k, v in headers.items():
         safe_v = str(v).replace('"', '\\"')
         cfg_lines.append(f'header = "{k}: {safe_v}"')
     cfg = "\n".join(cfg_lines) + "\n"
-    proc = subprocess.run(
-        ["curl", "-sS", "--noproxy", "*", "--max-time", str(timeout), "-X", "POST", "-K", "-", "-d", json.dumps(payload, ensure_ascii=False), url],
-        input=cfg,
-        capture_output=True,
-        text=True,
-        check=True,
-    )
+    cmd = ["curl", "-sS", "--noproxy", "*", "--max-time", str(timeout), "-X", method, "-K", "-"]
+    if payload is not None:
+        cmd.extend(["-d", json.dumps(payload, ensure_ascii=False)])
+    cmd.append(url)
+    proc = subprocess.run(cmd, input=cfg, capture_output=True, text=True, check=True)
     return json.loads(proc.stdout)
+
+
+def curl_post_json(url: str, headers: dict[str, str], payload: dict, timeout: int = 90) -> dict:
+    return curl_request_json("POST", url, headers, payload, timeout=timeout)
+
+
+def call_google_nano_banana(api_key: str, prompt: str, preferred_model: str = "gemini-2.5-flash-image") -> tuple[bytes, str]:
+    candidates = []
+    for m in [preferred_model, "gemini-2.5-flash-image", "gemini-3.1-flash-image-preview", "gemini-2.0-flash-exp-image-generation"]:
+        m_clean = (m or "").strip()
+        if m_clean and m_clean not in candidates:
+            candidates.append(m_clean)
+
+    last_err = ""
+    for model_id in candidates:
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_id}:generateContent"
+        try:
+            resp = curl_post_json(
+                url,
+                {"x-goog-api-key": api_key, "Content-Type": "application/json"},
+                {
+                    "contents": [{"parts": [{"text": f"{prompt}。写实电影定妆质感，画面内绝不出现任何文字或标签。"}]}],
+                    "generationConfig": {"responseModalities": ["TEXT", "IMAGE"]},
+                },
+                timeout=90,
+            )
+            if resp.get("error"):
+                last_err = f"{model_id}: {resp['error'].get('message', resp['error'])}"
+                continue
+            parts = ((resp.get("candidates") or [{}])[0].get("content") or {}).get("parts") or []
+            for p in parts:
+                inline = p.get("inlineData") or p.get("inline_data")
+                if inline and inline.get("data"):
+                    mime = str(inline.get("mimeType") or inline.get("mime_type") or "image/png").lower()
+                    ext = "jpg" if "jpeg" in mime or "jpg" in mime else "png"
+                    return base64.b64decode(inline["data"]), ext
+            last_err = f"{model_id}: 未返回图片数据"
+        except Exception as exc:
+            last_err = f"{model_id}: {exc}"
+    raise RuntimeError(f"Google Nano Banana 生图失败（{last_err}）")
 
 
 def curl_download_bytes(url: str, timeout: int = 60) -> bytes:
@@ -366,30 +404,32 @@ def get_job_dir(job_id: str) -> Path:
     return jdir
 
 
-def init_job_assets(jdir: Path, bible: dict) -> dict:
+def init_job_assets(jdir: Path, bible: dict, src_assets_dir: Path | None = None) -> dict:
     assets_dir = jdir / "assets"
     assets_dir.mkdir(parents=True, exist_ok=True)
     style = bible.get("style_global", "竖屏9:16")
 
+    def _hydrate(item: dict, kind: str, default_role: str) -> None:
+        fname = item.get("locked_image_file") or safe_asset_filename(item.get("id", "ASSET"), item.get("name", "资产"), "svg")
+        base_name = Path(fname).name
+        fpath = assets_dir / base_name
+        src_img = (src_assets_dir / base_name) if src_assets_dir else None
+        if src_img and src_img.exists():
+            shutil.copy2(src_img, fpath)
+            item.setdefault("image_source", "nano_banana")
+        elif not fpath.exists():
+            appeal = f"；颜值卖点：{item.get('visual_appeal_focus', '')}" if kind == "char" else ""
+            prompt_txt = f"{item.get('visual_prompt', '')}{appeal}；{style}"
+            fpath.write_bytes(render_asset_card_svg(kind, item.get("id", "ASSET"), item.get("name", "资产"), item.get("role", default_role), prompt_txt))
+            item["image_source"] = "spec_card"
+        item["locked_image_file"] = fpath.name
+        item.setdefault("approved", False)
+
     for ch in bible.get("characters", []):
-        fname = ch.get("locked_image_file") or safe_asset_filename(ch.get("id", "CHAR"), ch.get("name", "角色"), "svg")
-        fpath = assets_dir / Path(fname).name
-        if not fpath.exists():
-            prompt_txt = f"{ch.get('visual_prompt', '')}；颜值卖点：{ch.get('visual_appeal_focus', '')}；{style}"
-            fpath.write_bytes(render_asset_card_svg("char", ch.get("id", "CHAR"), ch.get("name", "角色"), ch.get("role", ""), prompt_txt))
-        ch["locked_image_file"] = fpath.name
-        ch.setdefault("image_source", "spec_card")
-        ch.setdefault("approved", False)
+        _hydrate(ch, "char", "核心角色")
 
     for sc in bible.get("scenes", []):
-        fname = sc.get("locked_image_file") or safe_asset_filename(sc.get("id", "SCENE"), sc.get("name", "场景"), "svg")
-        fpath = assets_dir / Path(fname).name
-        if not fpath.exists():
-            prompt_txt = f"{sc.get('visual_prompt', '')}；{style}"
-            fpath.write_bytes(render_asset_card_svg("scene", sc.get("id", "SCENE"), sc.get("name", "场景"), "固定场景底图", prompt_txt))
-        sc["locked_image_file"] = fpath.name
-        sc.setdefault("image_source", "spec_card")
-        sc.setdefault("approved", False)
+        _hydrate(sc, "scene", "固定场景底图")
 
     (jdir / "03_assets_bible.json").write_text(json.dumps(bible, ensure_ascii=False, indent=2), encoding="utf-8")
     return bible
@@ -487,6 +527,7 @@ def studio_gate1_create(body: dict) -> dict:
         )
 
     cand_terms = source_metrics.get("candidate_shell_terms", [])
+    src_assets_dir: Path | None = None
     if llm_key:
         full_script, bible, dna = call_llm_multi_act_remake(
             source_text=source_text,
@@ -507,6 +548,7 @@ def studio_gate1_create(body: dict) -> dict:
             else:
                 fallback_slug = "case1_romcom_chemistry_remake"
         _, script_src, bible_src, dna_src = resolve_project_paths(fallback_slug)
+        src_assets_dir = bible_src.parent / "assets"
         full_script = script_src.read_text(encoding="utf-8")
         bible = json.loads(bible_src.read_text(encoding="utf-8"))
         dna = json.loads(dna_src.read_text(encoding="utf-8"))
@@ -516,11 +558,11 @@ def studio_gate1_create(body: dict) -> dict:
             cut_pos = full_script.find(ep_marker)
             if cut_pos != -1:
                 full_script = full_script[:cut_pos].rstrip() + "\n"
-        mode_used = f"免 Key 标准样板推演模式（已完成真实原剧查重与六维结构挂载 · {fallback_slug}）"
+        mode_used = f"免 Key 标准样板推演模式（含 Google Nano Banana 预制真图定妆 · {fallback_slug}）"
 
     (jdir / "02_remake_script.txt").write_text(full_script, encoding="utf-8")
     (jdir / "viral_dna_report.json").write_text(json.dumps(dna, ensure_ascii=False, indent=2), encoding="utf-8")
-    init_job_assets(jdir, bible)
+    init_job_assets(jdir, bible, src_assets_dir=src_assets_dir)
     verify_rep = run_job_verification(jdir, dna)
 
     job_meta = {
@@ -613,6 +655,9 @@ def studio_gate2_update_asset(body: dict) -> dict:
             target["approved"] = False
 
             seedream_key = (body.get("seedream_api_key") or "").strip()
+            img_base = (body.get("image_base_url") or "https://generativelanguage.googleapis.com/v1beta").rstrip("/")
+            img_model = (body.get("image_model") or "gemini-2.5-flash-image").strip()
+            img_provider = (body.get("image_provider") or "").strip()
             style = bible.get("style_global", "竖屏9:16")
             appeal = target.get("visual_appeal_focus", "")
             full_prompt = (
@@ -621,25 +666,37 @@ def studio_gate2_update_asset(body: dict) -> dict:
                 else f"{target.get('visual_prompt', '')}；{style}"
             )
             if seedream_key:
-                img_base = (body.get("image_base_url") or "https://ark.cn-beijing.volces.com/api/v3").rstrip("/")
-                img_model = (body.get("image_model") or "doubao-seedream-3-0-t2i").strip()
-                img_resp = curl_post_json(
-                    f"{img_base}/images/generations",
-                    {"Authorization": f"Bearer {seedream_key}", "Content-Type": "application/json"},
-                    {"model": img_model, "prompt": full_prompt, "size": "1024x1792"},
-                    timeout=90,
+                use_banana = (
+                    img_provider == "google_nano_banana"
+                    or "googleapis.com" in img_base
+                    or "gemini" in img_model.lower()
+                    or "banana" in img_model.lower()
+                    or seedream_key.startswith("AIza")
                 )
-                item0 = (img_resp.get("data") or [{}])[0]
-                if item0.get("b64_json"):
-                    img_bytes = base64.b64decode(item0["b64_json"])
-                elif item0.get("url"):
-                    img_bytes = curl_download_bytes(item0["url"], timeout=90)
+                if use_banana:
+                    img_bytes, ext = call_google_nano_banana(seedream_key, full_prompt, img_model)
+                    fname = safe_asset_filename(asset_id, target.get("name", asset_id), ext)
+                    (assets_dir / fname).write_bytes(img_bytes)
+                    target["locked_image_file"] = fname
+                    target["image_source"] = "nano_banana"
                 else:
-                    raise RuntimeError(f"生图接口未返回有效图片：{img_resp}")
-                fname = safe_asset_filename(asset_id, target.get("name", asset_id), "png")
-                (assets_dir / fname).write_bytes(img_bytes)
-                target["locked_image_file"] = fname
-                target["image_source"] = "ai_generated"
+                    img_resp = curl_post_json(
+                        f"{img_base}/images/generations",
+                        {"Authorization": f"Bearer {seedream_key}", "Content-Type": "application/json"},
+                        {"model": img_model or "doubao-seedream-3-0-t2i", "prompt": full_prompt, "size": "1024x1792"},
+                        timeout=90,
+                    )
+                    item0 = (img_resp.get("data") or [{}])[0]
+                    if item0.get("b64_json"):
+                        img_bytes = base64.b64decode(item0["b64_json"])
+                    elif item0.get("url"):
+                        img_bytes = curl_download_bytes(item0["url"], timeout=90)
+                    else:
+                        raise RuntimeError(f"生图接口未返回有效图片：{img_resp}")
+                    fname = safe_asset_filename(asset_id, target.get("name", asset_id), "png")
+                    (assets_dir / fname).write_bytes(img_bytes)
+                    target["locked_image_file"] = fname
+                    target["image_source"] = "ai_generated"
             else:
                 fname = safe_asset_filename(asset_id, target.get("name", asset_id), "svg")
                 (assets_dir / fname).write_bytes(
@@ -742,6 +799,138 @@ def studio_gate3_compile(body: dict) -> dict:
 
     notify_n8n_async({"gate": "gate3_compiled", "job_id": job_meta["job_id"], "total_blocks": compile_res.get("total_blocks")})
     return serialize_job_state(jdir)
+
+
+def studio_demo_video_submit(body: dict) -> dict:
+    jdir = get_job_dir(body.get("job_id", ""))
+    job_meta = json.loads((jdir / "job.json").read_text(encoding="utf-8"))
+    if not job_meta.get("gate3_compiled"):
+        raise GateBlockedError("请先锁定全部定妆照并生成投喂包，再试跑单镜视频 Demo。")
+
+    block_id = (body.get("block_id") or "").strip()
+    provider = (body.get("video_provider") or "zhipu_cogvideox").strip()
+    api_key = (body.get("video_api_key") or "").strip()
+    video_model = (body.get("video_model") or "").strip()
+    pub_base = (body.get("public_base_url") or "https://13-55-133-89.sslip.io/drama-api").rstrip("/")
+
+    if not api_key:
+        raise ValueError("请先在右上角「🔑 填入 API Key」里填写便宜视频模型的体验 Key（支持智谱 CogVideoX-Flash / 火山 Seedance Lite / 硅基流动 Wan2.1）。")
+
+    blocks = json.loads((jdir / "compiled" / "segments_15s.json").read_text(encoding="utf-8"))
+    blk = next((b for b in blocks if b.get("block_id") == block_id), None)
+    if not blk:
+        raise ValueError(f"未找到分镜序号: {block_id}")
+
+    ref_files = blk.get("required_reference_files") or []
+    ref_file = ref_files[0] if ref_files else ""
+    ref_path = jdir / "assets" / Path(ref_file).name
+    if not ref_file or not ref_path.exists() or ref_path.suffix.lower() == ".svg":
+        raise ValueError("该镜主角色还是 SVG 规格卡！视频模型仅支持真实 .jpg/.png 定妆照（本系统案例一角色已内置 Nano Banana .jpg 真图）。")
+
+    image_url = f"{pub_base}/api/studio/asset-file?job={urllib.parse.quote(job_meta['job_id'])}&file={urllib.parse.quote(ref_file)}"
+    prompt_text = f"{blk.get('motion_timeline', '')}；场景：{blk.get('scene_header', '')}；写实微短剧质感，人物面部与服装严格保持参考图一致。".strip()[:480]
+
+    if provider == "zhipu_cogvideox":
+        m = video_model or "cogvideox-flash"
+        resp = curl_post_json(
+            "https://open.bigmodel.cn/api/paas/v4/videos/generations",
+            {"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
+            {"model": m, "prompt": prompt_text, "image_url": image_url},
+            timeout=60,
+        )
+        task_id = resp.get("id") or ""
+        if not task_id:
+            raise RuntimeError(f"智谱提交失败：{resp}")
+        return {"provider": provider, "model": m, "task_id": task_id, "reference_image_url": image_url}
+
+    if provider == "volc_seedance":
+        m = video_model or "doubao-seedance-1-0-lite-i2v-250428"
+        resp = curl_post_json(
+            "https://ark.cn-beijing.volces.com/api/v3/contents/generations/tasks",
+            {"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
+            {
+                "model": m,
+                "content": [
+                    {"type": "text", "text": prompt_text},
+                    {"type": "image_url", "image_url": {"url": image_url}},
+                ],
+            },
+            timeout=60,
+        )
+        task_id = resp.get("id") or ""
+        if not task_id:
+            raise RuntimeError(f"火山方舟 Seedance 提交失败：{resp}")
+        return {"provider": provider, "model": m, "task_id": task_id, "reference_image_url": image_url}
+
+    if provider == "siliconflow_wan":
+        m = video_model or "Wan-AI/Wan2.1-I2V-14B-720P"
+        resp = curl_post_json(
+            "https://api.siliconflow.cn/v1/video/submit",
+            {"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
+            {"model": m, "prompt": prompt_text, "image": image_url, "image_size": "720x1280"},
+            timeout=60,
+        )
+        task_id = resp.get("requestId") or ""
+        if not task_id:
+            raise RuntimeError(f"硅基流动 Wan2.1 提交失败：{resp}")
+        return {"provider": provider, "model": m, "task_id": task_id, "reference_image_url": image_url}
+
+    raise ValueError(f"不支持的视频渠道: {provider}")
+
+
+def studio_demo_video_poll(body: dict) -> dict:
+    provider = (body.get("video_provider") or "zhipu_cogvideox").strip()
+    task_id = (body.get("task_id") or "").strip()
+    api_key = (body.get("video_api_key") or "").strip()
+    if not task_id or not api_key:
+        raise ValueError("缺少 task_id 或 video_api_key")
+
+    if provider == "zhipu_cogvideox":
+        resp = curl_request_json(
+            "GET",
+            f"https://open.bigmodel.cn/api/paas/v4/async-result/{urllib.parse.quote(task_id)}",
+            {"Authorization": f"Bearer {api_key}"},
+            timeout=30,
+        )
+        st = str(resp.get("task_status", "PROCESSING")).upper()
+        if st == "SUCCESS":
+            vurl = ((resp.get("video_result") or [{}])[0]).get("url", "")
+            return {"status": "SUCCEEDED", "video_url": vurl, "raw": resp}
+        if st in ("FAIL", "FAILED"):
+            return {"status": "FAILED", "error": str(resp), "raw": resp}
+        return {"status": "PROCESSING", "raw": resp}
+
+    if provider == "volc_seedance":
+        resp = curl_request_json(
+            "GET",
+            f"https://ark.cn-beijing.volces.com/api/v3/contents/generations/tasks/{urllib.parse.quote(task_id)}",
+            {"Authorization": f"Bearer {api_key}"},
+            timeout=30,
+        )
+        st = str(resp.get("status", "running")).lower()
+        if st == "succeeded":
+            vurl = (resp.get("content") or {}).get("video_url", "")
+            return {"status": "SUCCEEDED", "video_url": vurl, "raw": resp}
+        if st in ("failed", "cancelled"):
+            return {"status": "FAILED", "error": str(resp.get("error") or resp), "raw": resp}
+        return {"status": "PROCESSING", "raw": resp}
+
+    if provider == "siliconflow_wan":
+        resp = curl_post_json(
+            "https://api.siliconflow.cn/v1/video/status",
+            {"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
+            {"requestId": task_id},
+            timeout=30,
+        )
+        st = str(resp.get("status", "InProgress"))
+        if st.lower() == "succeed":
+            vurl = (((resp.get("results") or {}).get("videos") or [{}])[0]).get("url", "")
+            return {"status": "SUCCEEDED", "video_url": vurl, "raw": resp}
+        if st.lower() in ("failed", "error"):
+            return {"status": "FAILED", "error": str(resp.get("reason") or resp), "raw": resp}
+        return {"status": "PROCESSING", "raw": resp}
+
+    raise ValueError(f"不支持的视频渠道: {provider}")
 
 
 # ==============================================================================
@@ -1182,6 +1371,8 @@ class WorkbenchHandler(BaseHTTPRequestHandler):
             "/api/studio/gate1-save-approve": studio_gate1_save_approve,
             "/api/studio/gate2-update-asset": studio_gate2_update_asset,
             "/api/studio/gate3-compile": studio_gate3_compile,
+            "/api/studio/demo-video-submit": studio_demo_video_submit,
+            "/api/studio/demo-video-poll": studio_demo_video_poll,
         }
         handler = routes.get(parsed.path)
         if handler:

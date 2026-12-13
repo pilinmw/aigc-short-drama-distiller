@@ -249,13 +249,15 @@ def test_6_three_gate_studio_workflow() -> None:
                 "ZIP缺15秒飞书CSV表",
             )
             png_files = [n for n in names if n.startswith("02_已人工锁定角色与场景定妆图/") and n.endswith(".png")]
+            jpg_files = [n for n in names if n.startswith("02_已人工锁定角色与场景定妆图/") and n.endswith(".jpg")]
             assert_true(len(png_files) >= 1, f"ZIP未打包上传的真实PNG定妆图: {names}")
+            assert_true(len(jpg_files) >= 6, f"ZIP未自动打包内置Nano Banana真实JPG定妆图: {names}")
             csv_text = zf.read("03_全剧15秒视频模型投喂表(Excel飞书直接打开).csv").decode("utf-8-sig")
-            assert_true("本镜必传定妆垫图文件" in csv_text and ".png" in csv_text, "CSV表未包含真实定妆垫图文件列名或PNG引用")
+            assert_true("本镜必传定妆垫图文件" in csv_text and ".png" in csv_text and ".jpg" in csv_text, "CSV表未包含真实JPG/PNG定妆垫图引用")
 
         print(
             f"[PASS] 6. 三闸门防烧钱工作台闭环验证通过："
-            f"原剧测出 {job['source_metrics']['total_spoken_chars']} 字 + 未锁定定妆照成功拦截 + 全部锁定后产出完整 ZIP（含真PNG定妆图与必传垫图CSV）"
+            f"原剧测出 {job['source_metrics']['total_spoken_chars']} 字 + 未锁定定妆照成功拦截 + 全部锁定后产出完整 ZIP（含 {len(jpg_files)} 张Nano Banana真图与必传垫图CSV）"
         )
     finally:
         if jdir.exists():

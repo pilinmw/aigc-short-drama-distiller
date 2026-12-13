@@ -112,7 +112,7 @@
     }
     .asset-card.is-locked { border-color: var(--green); box-shadow: 0 0 0 1px rgba(16,185,129,0.25); }
     .asset-preview {
-      width: 100%; height: 270px; object-fit: contain; background: #090e15; border-radius: 8px; border: 1px solid #223044;
+      width: 100%; height: 310px; object-fit: contain; background: #090e15; border-radius: 8px; border: 1px solid #223044;
     }
     .asset-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .btn-lock-full { grid-column: 1 / -1; justify-content: center; padding: 10px; }
@@ -360,38 +360,59 @@
       <p style="font-size:12.5px;color:var(--muted);margin-bottom:14px;">
         不填 Key 也可免费完整体验全部 4 步关卡和查重逻辑；填入 Key 后即可按任何新剧文本实时生成全集标准对白并现场画出真图。
       </p>
-      <div style="display:flex;gap:8px;margin-bottom:14px;">
+      <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;">
+        <button class="primary" onclick="applyPreset('banana')">🍌 预设：Google Nano Banana</button>
         <button onclick="applyPreset('deepseek')">预设：DeepSeek 官方</button>
-        <button onclick="applyPreset('volc')">预设：火山方舟 (豆包写剧 + 即梦生图)</button>
+        <button onclick="applyPreset('volc')">预设：火山方舟 (豆包+即梦)</button>
       </div>
-      <div style="display:grid;gap:10px;">
+      <div style="display:grid;gap:10px;max-height:60vh;overflow-y:auto;padding-right:4px;">
         <div>
-          <label>写剧本大模型 API Key（DeepSeek 或 火山方舟 Ark Key）</label>
-          <input type="password" id="cfgLlmKey" placeholder="sk-..." />
+          <label>写剧本大模型 API Key（Google AIza / DeepSeek / 火山方舟）</label>
+          <input type="password" id="cfgLlmKey" placeholder="AIza... 或 sk-..." />
         </div>
         <div class="form-grid" style="margin-bottom:0;">
           <div>
             <label>大模型 Base URL</label>
-            <input type="text" id="cfgLlmBase" value="https://api.deepseek.com/v1" />
+            <input type="text" id="cfgLlmBase" value="https://generativelanguage.googleapis.com/v1beta/openai" />
           </div>
           <div>
             <label>大模型 Model ID</label>
-            <input type="text" id="cfgLlmModel" value="deepseek-chat" />
+            <input type="text" id="cfgLlmModel" value="gemini-2.5-flash" />
           </div>
         </div>
         <div>
-          <label>生图模型 API Key（可选，火山方舟即梦 Seedream Key；同火山账号可直接填同一个 Key）</label>
-          <input type="password" id="cfgImgKey" placeholder="留空则使用定妆规格卡或本地传真图" />
+          <label>生图模型 API Key（Google Nano Banana 填 AIza Key；即梦填火山 Key，留空不覆盖内置真图）</label>
+          <input type="password" id="cfgImgKey" placeholder="AIza...（若与上方相同可留空自动复用）" />
         </div>
         <div class="form-grid" style="margin-bottom:0;">
           <div>
-            <label>生图 Base URL</label>
-            <input type="text" id="cfgImgBase" value="https://ark.cn-beijing.volces.com/api/v3" />
+            <label>生图渠道与 Base URL</label>
+            <select id="cfgImgProvider" style="margin-bottom:6px;">
+              <option value="google_nano_banana">Google Nano Banana (generativelanguage.googleapis.com)</option>
+              <option value="openai_image">火山方舟 Seedream / OpenAI 兼容生图</option>
+            </select>
+            <input type="text" id="cfgImgBase" value="https://generativelanguage.googleapis.com/v1beta" />
           </div>
           <div>
             <label>生图 Model ID</label>
-            <input type="text" id="cfgImgModel" value="doubao-seedream-3-0-t2i" />
+            <input type="text" id="cfgImgModel" value="gemini-2.5-flash-image" />
           </div>
+        </div>
+        <div style="border-top:1px dashed var(--border);padding-top:10px;margin-top:4px;">
+          <label>🎥 便宜视频模型 Demo Key（选填，用于第四步「单镜试跑 MP4」防全剧烧钱）</label>
+          <div class="form-grid" style="margin-bottom:6px;">
+            <div>
+              <select id="cfgVidProvider" onchange="onVidProviderChange()">
+                <option value="zhipu_cogvideox">智谱 CogVideoX-Flash（有免费/极低价体验额度）</option>
+                <option value="volc_seedance">火山方舟 Seedance Lite（约0.5元/条）</option>
+                <option value="siliconflow_wan">硅基流动 Wan2.1-14B（开源万相低价）</option>
+              </select>
+            </div>
+            <div>
+              <input type="text" id="cfgVidModel" value="cogvideox-flash" placeholder="视频模型 Model ID" />
+            </div>
+          </div>
+          <input type="password" id="cfgVidKey" placeholder="填入对应平台 API Key，即可在第四步单镜点出 MP4 Demo" />
         </div>
       </div>
       <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:18px;">
@@ -424,45 +445,75 @@
     function refreshKeyBadge() {
       const cfg = getKeysConfig();
       const badge = document.getElementById('keyStatusBadge');
-      if (cfg.llm_api_key || cfg.seedream_api_key) {
+      if (cfg.llm_api_key || cfg.seedream_api_key || cfg.video_api_key) {
         badge.textContent = '已配实时 Key';
         badge.className = 'tag';
       } else {
-        badge.textContent = '未填(演示模式)';
-        badge.className = 'tag tag-warn';
+        badge.textContent = '演示模式(已内置Banana定妆图)';
+        badge.className = 'tag tag-blue';
       }
     }
 
     function openKeyModal() {
       const cfg = getKeysConfig();
       document.getElementById('cfgLlmKey').value = cfg.llm_api_key || '';
-      document.getElementById('cfgLlmBase').value = cfg.llm_base_url || 'https://api.deepseek.com/v1';
-      document.getElementById('cfgLlmModel').value = cfg.llm_model || 'deepseek-chat';
+      document.getElementById('cfgLlmBase').value = cfg.llm_base_url || 'https://generativelanguage.googleapis.com/v1beta/openai';
+      document.getElementById('cfgLlmModel').value = cfg.llm_model || 'gemini-2.5-flash';
       document.getElementById('cfgImgKey').value = cfg.seedream_api_key || '';
-      document.getElementById('cfgImgBase').value = cfg.image_base_url || 'https://ark.cn-beijing.volces.com/api/v3';
-      document.getElementById('cfgImgModel').value = cfg.image_model || 'doubao-seedream-3-0-t2i';
+      document.getElementById('cfgImgProvider').value = cfg.image_provider || 'google_nano_banana';
+      document.getElementById('cfgImgBase').value = cfg.image_base_url || 'https://generativelanguage.googleapis.com/v1beta';
+      document.getElementById('cfgImgModel').value = cfg.image_model || 'gemini-2.5-flash-image';
+      document.getElementById('cfgVidProvider').value = cfg.video_provider || 'zhipu_cogvideox';
+      document.getElementById('cfgVidModel').value = cfg.video_model || 'cogvideox-flash';
+      document.getElementById('cfgVidKey').value = cfg.video_api_key || '';
       document.getElementById('keyModal').classList.remove('hidden');
     }
     function closeKeyModal() { document.getElementById('keyModal').classList.add('hidden'); }
+    function onVidProviderChange() {
+      const vp = document.getElementById('cfgVidProvider').value;
+      const map = {
+        zhipu_cogvideox: 'cogvideox-flash',
+        volc_seedance: 'doubao-seedance-1-0-lite-i2v-250428',
+        siliconflow_wan: 'Wan-AI/Wan2.1-I2V-14B-720P',
+      };
+      document.getElementById('cfgVidModel').value = map[vp] || '';
+    }
     function applyPreset(p) {
-      if (p === 'deepseek') {
+      if (p === 'banana') {
+        document.getElementById('cfgLlmBase').value = 'https://generativelanguage.googleapis.com/v1beta/openai';
+        document.getElementById('cfgLlmModel').value = 'gemini-2.5-flash';
+        document.getElementById('cfgImgProvider').value = 'google_nano_banana';
+        document.getElementById('cfgImgBase').value = 'https://generativelanguage.googleapis.com/v1beta';
+        document.getElementById('cfgImgModel').value = 'gemini-2.5-flash-image';
+      } else if (p === 'deepseek') {
         document.getElementById('cfgLlmBase').value = 'https://api.deepseek.com/v1';
         document.getElementById('cfgLlmModel').value = 'deepseek-chat';
       } else {
         document.getElementById('cfgLlmBase').value = 'https://ark.cn-beijing.volces.com/api/v3';
         document.getElementById('cfgLlmModel').value = 'doubao-1-5-pro-32k';
+        document.getElementById('cfgImgProvider').value = 'openai_image';
         document.getElementById('cfgImgBase').value = 'https://ark.cn-beijing.volces.com/api/v3';
         document.getElementById('cfgImgModel').value = 'doubao-seedream-3-0-t2i';
       }
     }
     function saveKeyConfig() {
+      const llmKey = document.getElementById('cfgLlmKey').value.trim();
+      let imgKey = document.getElementById('cfgImgKey').value.trim();
+      const imgProvider = document.getElementById('cfgImgProvider').value;
+      if (!imgKey && imgProvider === 'google_nano_banana' && llmKey.startsWith('AIza')) {
+        imgKey = llmKey;
+      }
       const cfg = {
-        llm_api_key: document.getElementById('cfgLlmKey').value.trim(),
+        llm_api_key: llmKey,
         llm_base_url: document.getElementById('cfgLlmBase').value.trim(),
         llm_model: document.getElementById('cfgLlmModel').value.trim(),
-        seedream_api_key: document.getElementById('cfgImgKey').value.trim(),
+        seedream_api_key: imgKey,
+        image_provider: imgProvider,
         image_base_url: document.getElementById('cfgImgBase').value.trim(),
         image_model: document.getElementById('cfgImgModel').value.trim(),
+        video_provider: document.getElementById('cfgVidProvider').value,
+        video_model: document.getElementById('cfgVidModel').value.trim(),
+        video_api_key: document.getElementById('cfgVidKey').value.trim(),
       };
       localStorage.setItem('drama_studio_keys', JSON.stringify(cfg));
       refreshKeyBadge();
@@ -667,7 +718,9 @@
         const imgSrc = `${API_BASE}/api/studio/asset-file?job=${encodeURIComponent(j.job_id)}&file=${encodeURIComponent(item.locked_image_file)}&t=${Date.now()}`;
         const srcBadge = item.image_source === 'human_uploaded'
           ? '<span class="tag">已上传本地真图</span>'
-          : (item.image_source === 'ai_generated' ? '<span class="tag">即梦真图已生成</span>' : '<span class="tag tag-blue">规格提示词卡</span>');
+          : (item.image_source === 'nano_banana'
+            ? '<span class="tag">🍌 Nano Banana 真图定妆</span>'
+            : (item.image_source === 'ai_generated' ? '<span class="tag">即梦真图已生成</span>' : '<span class="tag tag-blue">规格提示词卡</span>'));
         const card = document.createElement('div');
         card.className = `asset-card ${item.approved ? 'is-locked' : ''}`;
         const uid = `${item._type}_${item.id}`;
@@ -715,6 +768,7 @@
           visual_prompt: document.getElementById('prompt_' + uid).value,
           visual_appeal_focus: appealEl ? appealEl.value : undefined,
           seedream_api_key: cfg.seedream_api_key || '',
+          image_provider: cfg.image_provider || 'google_nano_banana',
           image_base_url: cfg.image_base_url || '',
           image_model: cfg.image_model || '',
         });
@@ -815,12 +869,62 @@
           <td><div class="chips" style="margin-top:0;">${refs}</div></td>
           <td>
             <div class="prompt-box" id="pbox_${idx}"></div>
-            <button style="margin-top:6px;padding:5px 10px;font-size:12px;" onclick="copyPrompt(${idx})">📋 复制本镜提示词</button>
+            <div style="display:flex;gap:8px;margin-top:6px;flex-wrap:wrap;">
+              <button style="padding:5px 10px;font-size:12px;" onclick="copyPrompt(${idx})">📋 复制本镜提示词</button>
+              <button class="amber" style="padding:5px 10px;font-size:12px;" id="btnDemo_${idx}" onclick="runDemoVideo('${b.block_id}', ${idx})">🎥 单镜试跑视频 Demo</button>
+            </div>
+            <div id="vidResult_${idx}" style="margin-top:8px;font-size:12px;color:var(--muted);"></div>
           </td>
         `;
         tr.querySelector('#pbox_' + idx).textContent = b.combined_15s_prompt;
         tbody.appendChild(tr);
       });
+    }
+
+    async function runDemoVideo(blockId, idx) {
+      const cfg = getKeysConfig();
+      if (!cfg.video_api_key) {
+        showToast('请先填入便宜视频模型 Key（智谱 CogVideoX-Flash 有免费体验额度）', true);
+        openKeyModal();
+        return;
+      }
+      const btn = document.getElementById('btnDemo_' + idx);
+      const box = document.getElementById('vidResult_' + idx);
+      btn.disabled = true;
+      box.textContent = '⏳ 正在提交该镜定妆真图 + 15秒动作到视频模型...';
+      try {
+        const pubBase = window.location.origin + API_BASE;
+        const sub = await apiPost('/api/studio/demo-video-submit', {
+          job_id: currentJob.job_id,
+          block_id: blockId,
+          video_provider: cfg.video_provider || 'zhipu_cogvideox',
+          video_model: cfg.video_model || '',
+          video_api_key: cfg.video_api_key,
+          public_base_url: pubBase,
+        });
+        box.textContent = `⏳ 已提交 (${sub.model})，任务ID: ${sub.task_id}，等待成片...`;
+        for (let t = 0; t < 45; t++) {
+          await new Promise(r => setTimeout(r, 4000));
+          const st = await apiPost('/api/studio/demo-video-poll', {
+            video_provider: sub.provider,
+            task_id: sub.task_id,
+            video_api_key: cfg.video_api_key,
+          });
+          if (st.status === 'SUCCEEDED' && st.video_url) {
+            box.innerHTML = `<div style="color:#34d399;font-weight:700;margin-bottom:4px;">✅ Demo 生成完成！</div><video controls autoplay loop style="width:240px;border-radius:8px;border:1px solid var(--border);" src="${st.video_url}"></video><br><a href="${st.video_url}" target="_blank" style="color:#60a5fa;">⬇️ 打开/下载 MP4 成片</a>`;
+            return;
+          }
+          if (st.status === 'FAILED') {
+            throw new Error(st.error || '视频生成失败');
+          }
+        }
+        box.textContent = '⚠️ 查询超时，请稍后凭任务ID重试。';
+      } catch (e) {
+        box.innerHTML = `<span style="color:#f87171;">❌ ${e.message}</span>`;
+        showToast(e.message, true);
+      } finally {
+        btn.disabled = false;
+      }
     }
 
     function copyPrompt(idx) {

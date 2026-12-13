@@ -19,9 +19,9 @@
     "scene_id": "SCENE_WORKSHOP",
     "scene_name": "老街苏绣修复馆",
     "required_reference_files": [
-      "CHAR_SHEN_沈清隅.png",
-      "CHAR_XU_许思曼.png",
-      "SCENE_WORKSHOP_老街苏绣修复馆.png"
+      "CHAR_SHEN_沈清隅.jpg",
+      "CHAR_XU_许思曼.jpg",
+      "SCENE_WORKSHOP_老街苏绣修复馆.jpg"
     ],
     "assets_human_locked": false,
     "voice_emotion": "高甜拉扯/微撩暧昧",
@@ -58,11 +58,11 @@
     "scene_id": "SCENE_WORKSHOP",
     "scene_name": "老街苏绣修复馆",
     "required_reference_files": [
-      "CHAR_SHEN_沈清隅.png",
-      "CHAR_GU_顾砚白.png",
-      "CHAR_ZHOU_周骁.png",
-      "CHAR_XU_许思曼.png",
-      "SCENE_WORKSHOP_老街苏绣修复馆.png"
+      "CHAR_SHEN_沈清隅.jpg",
+      "CHAR_GU_顾砚白.jpg",
+      "CHAR_ZHOU_周骁.jpg",
+      "CHAR_XU_许思曼.jpg",
+      "SCENE_WORKSHOP_老街苏绣修复馆.jpg"
     ],
     "assets_human_locked": false,
     "voice_emotion": "锋利讥讽/硬气冷幽默",
@@ -97,10 +97,10 @@
     "scene_id": "SCENE_WORKSHOP",
     "scene_name": "老街苏绣修复馆",
     "required_reference_files": [
-      "CHAR_SHEN_沈清隅.png",
-      "CHAR_GU_顾砚白.png",
-      "CHAR_ZHOU_周骁.png",
-      "SCENE_WORKSHOP_老街苏绣修复馆.png"
+      "CHAR_SHEN_沈清隅.jpg",
+      "CHAR_GU_顾砚白.jpg",
+      "CHAR_ZHOU_周骁.jpg",
+      "SCENE_WORKSHOP_老街苏绣修复馆.jpg"
     ],
     "assets_human_locked": false,
     "voice_emotion": "高甜拉扯/微撩暧昧",
@@ -135,10 +135,10 @@
     "scene_id": "SCENE_WORKSHOP",
     "scene_name": "老街苏绣修复馆",
     "required_reference_files": [
-      "CHAR_SHEN_沈清隅.png",
-      "CHAR_GU_顾砚白.png",
-      "CHAR_XU_许思曼.png",
-      "SCENE_WORKSHOP_老街苏绣修复馆.png"
+      "CHAR_SHEN_沈清隅.jpg",
+      "CHAR_GU_顾砚白.jpg",
+      "CHAR_XU_许思曼.jpg",
+      "SCENE_WORKSHOP_老街苏绣修复馆.jpg"
     ],
     "assets_human_locked": false,
     "voice_emotion": "高甜拉扯/微撩暧昧",
@@ -175,11 +175,11 @@
     "scene_id": "SCENE_WORKSHOP",
     "scene_name": "老街苏绣修复馆",
     "required_reference_files": [
-      "CHAR_SHEN_沈清隅.png",
-      "CHAR_GU_顾砚白.png",
-      "CHAR_ZHOU_周骁.png",
-      "CHAR_XU_许思曼.png",
-      "SCENE_WORKSHOP_老街苏绣修复馆.png"
+      "CHAR_SHEN_沈清隅.jpg",
+      "CHAR_GU_顾砚白.jpg",
+      "CHAR_ZHOU_周骁.jpg",
+      "CHAR_XU_许思曼.jpg",
+      "SCENE_WORKSHOP_老街苏绣修复馆.jpg"
     ],
     "assets_human_locked": false,
     "voice_emotion": "高甜拉扯/微撩暧昧",
@@ -216,11 +216,11 @@
     "scene_id": "SCENE_WORKSHOP",
     "scene_name": "老街苏绣修复馆",
     "required_reference_files": [
-      "CHAR_SHEN_沈清隅.png",
-      "CHAR_GU_顾砚白.png",
-      "CHAR_ZHOU_周骁.png",
-      "CHAR_XU_许思曼.png",
-      "SCENE_WORKSHOP_老街苏绣修复馆.png"
+      "CHAR_SHEN_沈清隅.jpg",
+      "CHAR_GU_顾砚白.jpg",
+      "CHAR_ZHOU_周骁.jpg",
+      "CHAR_XU_许思曼.jpg",
+      "SCENE_WORKSHOP_老街苏绣修复馆.jpg"
     ],
     "assets_human_locked": false,
     "voice_emotion": "锋利讥讽/硬气冷幽默",
@@ -255,10 +255,10 @@
     "scene_id": "SCENE_HALL",
     "scene_name": "清河古建展陈大厅",
     "required_reference_files": [
-      "CHAR_SHEN_沈清隅.png",
-      "CHAR_ZHOU_周骁.png",
-      "CHAR_XU_许思曼.png",
-      "SCENE_HALL_清河古建展陈大厅.png"
+      "CHAR_SHEN_沈清隅.jpg",
+      "CHAR_ZHOU_周骁.jpg",
+      "CHAR_XU_许思曼.jpg",
+      "SCENE_HALL_清河古建展陈大厅.jpg"
     ],
     "assets_human_locked": false,
     "voice_emotion": "高甜拉扯/微撩暧昧",
@@ -293,10 +293,10 @@
     "scene_id": "SCENE_HALL",
     "scene_name": "清河古建展陈大厅",
     "required_reference_files": [
-      "CHAR_SHEN_沈清隅.png",
-      "CHAR_GU_顾砚白.png",
-      "CHAR_ZHOU_周骁.png",
-      "SCENE_HALL_清河古建展陈大厅.png"
+      "CHAR_SHEN_沈清隅.jpg",
+      "CHAR_GU_顾砚白.jpg",
+      "CHAR_ZHOU_周骁.jpg",
+      "SCENE_HALL_清河古建展陈大厅.jpg"
     ],
     "assets_human_locked": false,
     "voice_emotion": "高甜拉扯/微撩暧昧",
@@ -329,9 +329,9 @@
     "scene_id": "SCENE_HALL",
     "scene_name": "清河古建展陈大厅",
     "required_reference_files": [
-      "CHAR_SHEN_沈清隅.png",
-      "CHAR_GU_顾砚白.png",
-      "SCENE_HALL_清河古建展陈大厅.png"
+      "CHAR_SHEN_沈清隅.jpg",
+      "CHAR_GU_顾砚白.jpg",
+      "SCENE_HALL_清河古建展陈大厅.jpg"
     ],
     "assets_human_locked": false,
     "voice_emotion": "自然生活口语交锋",
@@ -364,9 +364,9 @@
     "scene_id": "SCENE_HALL",
     "scene_name": "清河古建展陈大厅",
     "required_reference_files": [
-      "CHAR_GU_顾砚白.png",
-      "CHAR_ZHOU_周骁.png",
-      "SCENE_HALL_清河古建展陈大厅.png"
+      "CHAR_GU_顾砚白.jpg",
+      "CHAR_ZHOU_周骁.jpg",
+      "SCENE_HALL_清河古建展陈大厅.jpg"
     ],
     "assets_human_locked": false,
     "voice_emotion": "自然生活口语交锋",
@@ -401,10 +401,10 @@
     "scene_id": "SCENE_HALL",
     "scene_name": "清河古建展陈大厅",
     "required_reference_files": [
-      "CHAR_SHEN_沈清隅.png",
-      "CHAR_GU_顾砚白.png",
-      "CHAR_XU_许思曼.png",
-      "SCENE_HALL_清河古建展陈大厅.png"
+      "CHAR_SHEN_沈清隅.jpg",
+      "CHAR_GU_顾砚白.jpg",
+      "CHAR_XU_许思曼.jpg",
+      "SCENE_HALL_清河古建展陈大厅.jpg"
     ],
     "assets_human_locked": false,
     "voice_emotion": "自然生活口语交锋",
@@ -439,10 +439,10 @@
     "scene_id": "SCENE_HALL",
     "scene_name": "清河古建展陈大厅",
     "required_reference_files": [
-      "CHAR_SHEN_沈清隅.png",
-      "CHAR_GU_顾砚白.png",
-      "CHAR_XU_许思曼.png",
-      "SCENE_HALL_清河古建展陈大厅.png"
+      "CHAR_SHEN_沈清隅.jpg",
+      "CHAR_GU_顾砚白.jpg",
+      "CHAR_XU_许思曼.jpg",
+      "SCENE_HALL_清河古建展陈大厅.jpg"
     ],
     "assets_human_locked": false,
     "voice_emotion": "高甜拉扯/微撩暧昧",
@@ -475,9 +475,9 @@
     "scene_id": "SCENE_ALLEY",
     "scene_name": "青砖老街雨夜门廊",
     "required_reference_files": [
-      "CHAR_SHEN_沈清隅.png",
-      "CHAR_GU_顾砚白.png",
-      "SCENE_ALLEY_青砖老街雨夜门廊.png"
+      "CHAR_SHEN_沈清隅.jpg",
+      "CHAR_GU_顾砚白.jpg",
+      "SCENE_ALLEY_青砖老街雨夜门廊.jpg"
     ],
     "assets_human_locked": false,
     "voice_emotion": "高甜拉扯/微撩暧昧",
@@ -512,10 +512,10 @@
     "scene_id": "SCENE_ALLEY",
     "scene_name": "青砖老街雨夜门廊",
     "required_reference_files": [
-      "CHAR_SHEN_沈清隅.png",
-      "CHAR_GU_顾砚白.png",
-      "CHAR_ZHOU_周骁.png",
-      "SCENE_ALLEY_青砖老街雨夜门廊.png"
+      "CHAR_SHEN_沈清隅.jpg",
+      "CHAR_GU_顾砚白.jpg",
+      "CHAR_ZHOU_周骁.jpg",
+      "SCENE_ALLEY_青砖老街雨夜门廊.jpg"
     ],
     "assets_human_locked": false,
     "voice_emotion": "锋利讥讽/硬气冷幽默",
@@ -548,9 +548,9 @@
     "scene_id": "SCENE_WORKSHOP",
     "scene_name": "老街苏绣修复馆",
     "required_reference_files": [
-      "CHAR_SHEN_沈清隅.png",
-      "CHAR_ZHOU_周骁.png",
-      "SCENE_WORKSHOP_老街苏绣修复馆.png"
+      "CHAR_SHEN_沈清隅.jpg",
+      "CHAR_ZHOU_周骁.jpg",
+      "SCENE_WORKSHOP_老街苏绣修复馆.jpg"
     ],
     "assets_human_locked": false,
     "voice_emotion": "高甜拉扯/微撩暧昧",
@@ -583,9 +583,9 @@
     "scene_id": "SCENE_WORKSHOP",
     "scene_name": "老街苏绣修复馆",
     "required_reference_files": [
-      "CHAR_SHEN_沈清隅.png",
-      "CHAR_GU_顾砚白.png",
-      "SCENE_WORKSHOP_老街苏绣修复馆.png"
+      "CHAR_SHEN_沈清隅.jpg",
+      "CHAR_GU_顾砚白.jpg",
+      "SCENE_WORKSHOP_老街苏绣修复馆.jpg"
     ],
     "assets_human_locked": false,
     "voice_emotion": "自然生活口语交锋",
@@ -620,10 +620,10 @@
     "scene_id": "SCENE_WORKSHOP",
     "scene_name": "老街苏绣修复馆",
     "required_reference_files": [
-      "CHAR_SHEN_沈清隅.png",
-      "CHAR_GU_顾砚白.png",
-      "CHAR_XU_许思曼.png",
-      "SCENE_WORKSHOP_老街苏绣修复馆.png"
+      "CHAR_SHEN_沈清隅.jpg",
+      "CHAR_GU_顾砚白.jpg",
+      "CHAR_XU_许思曼.jpg",
+      "SCENE_WORKSHOP_老街苏绣修复馆.jpg"
     ],
     "assets_human_locked": false,
     "voice_emotion": "爆发质问/情绪压迫",
@@ -658,10 +658,10 @@
     "scene_id": "SCENE_WORKSHOP",
     "scene_name": "老街苏绣修复馆",
     "required_reference_files": [
-      "CHAR_SHEN_沈清隅.png",
-      "CHAR_GU_顾砚白.png",
-      "CHAR_ZHOU_周骁.png",
-      "SCENE_WORKSHOP_老街苏绣修复馆.png"
+      "CHAR_SHEN_沈清隅.jpg",
+      "CHAR_GU_顾砚白.jpg",
+      "CHAR_ZHOU_周骁.jpg",
+      "SCENE_WORKSHOP_老街苏绣修复馆.jpg"
     ],
     "assets_human_locked": false,
     "voice_emotion": "高甜拉扯/微撩暧昧",
@@ -694,9 +694,9 @@
     "scene_id": "SCENE_WORKSHOP",
     "scene_name": "老街苏绣修复馆",
     "required_reference_files": [
-      "CHAR_SHEN_沈清隅.png",
-      "CHAR_ZHOU_周骁.png",
-      "SCENE_WORKSHOP_老街苏绣修复馆.png"
+      "CHAR_SHEN_沈清隅.jpg",
+      "CHAR_ZHOU_周骁.jpg",
+      "SCENE_WORKSHOP_老街苏绣修复馆.jpg"
     ],
     "assets_human_locked": false,
     "voice_emotion": "高甜拉扯/微撩暧昧",
@@ -731,10 +731,10 @@
     "scene_id": "SCENE_WORKSHOP",
     "scene_name": "老街苏绣修复馆",
     "required_reference_files": [
-      "CHAR_SHEN_沈清隅.png",
-      "CHAR_GU_顾砚白.png",
-      "CHAR_ZHOU_周骁.png",
-      "SCENE_WORKSHOP_老街苏绣修复馆.png"
+      "CHAR_SHEN_沈清隅.jpg",
+      "CHAR_GU_顾砚白.jpg",
+      "CHAR_ZHOU_周骁.jpg",
+      "SCENE_WORKSHOP_老街苏绣修复馆.jpg"
     ],
     "assets_human_locked": false,
     "voice_emotion": "自然生活口语交锋",
@@ -767,9 +767,9 @@
     "scene_id": "SCENE_ALLEY",
     "scene_name": "青砖老街雨夜门廊",
     "required_reference_files": [
-      "CHAR_SHEN_沈清隅.png",
-      "CHAR_GU_顾砚白.png",
-      "SCENE_ALLEY_青砖老街雨夜门廊.png"
+      "CHAR_SHEN_沈清隅.jpg",
+      "CHAR_GU_顾砚白.jpg",
+      "SCENE_ALLEY_青砖老街雨夜门廊.jpg"
     ],
     "assets_human_locked": false,
     "voice_emotion": "高甜拉扯/微撩暧昧",
@@ -804,10 +804,10 @@
     "scene_id": "SCENE_ALLEY",
     "scene_name": "青砖老街雨夜门廊",
     "required_reference_files": [
-      "CHAR_SHEN_沈清隅.png",
-      "CHAR_GU_顾砚白.png",
-      "CHAR_ZHOU_周骁.png",
-      "SCENE_ALLEY_青砖老街雨夜门廊.png"
+      "CHAR_SHEN_沈清隅.jpg",
+      "CHAR_GU_顾砚白.jpg",
+      "CHAR_ZHOU_周骁.jpg",
+      "SCENE_ALLEY_青砖老街雨夜门廊.jpg"
     ],
     "assets_human_locked": false,
     "voice_emotion": "高甜拉扯/微撩暧昧",
@@ -844,11 +844,11 @@
     "scene_id": "SCENE_WORKSHOP",
     "scene_name": "老街苏绣修复馆",
     "required_reference_files": [
-      "CHAR_SHEN_沈清隅.png",
-      "CHAR_GU_顾砚白.png",
-      "CHAR_ZHOU_周骁.png",
-      "CHAR_XU_许思曼.png",
-      "SCENE_WORKSHOP_老街苏绣修复馆.png"
+      "CHAR_SHEN_沈清隅.jpg",
+      "CHAR_GU_顾砚白.jpg",
+      "CHAR_ZHOU_周骁.jpg",
+      "CHAR_XU_许思曼.jpg",
+      "SCENE_WORKSHOP_老街苏绣修复馆.jpg"
     ],
     "assets_human_locked": false,
     "voice_emotion": "高甜拉扯/微撩暧昧",
@@ -883,10 +883,10 @@
     "scene_id": "SCENE_WORKSHOP",
     "scene_name": "老街苏绣修复馆",
     "required_reference_files": [
-      "CHAR_SHEN_沈清隅.png",
-      "CHAR_GU_顾砚白.png",
-      "CHAR_ZHOU_周骁.png",
-      "SCENE_WORKSHOP_老街苏绣修复馆.png"
+      "CHAR_SHEN_沈清隅.jpg",
+      "CHAR_GU_顾砚白.jpg",
+      "CHAR_ZHOU_周骁.jpg",
+      "SCENE_WORKSHOP_老街苏绣修复馆.jpg"
     ],
     "assets_human_locked": false,
     "voice_emotion": "高甜拉扯/微撩暧昧",
