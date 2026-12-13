@@ -259,6 +259,26 @@ def test_6_three_gate_studio_workflow() -> None:
             f"[PASS] 6. 三闸门防烧钱工作台闭环验证通过："
             f"原剧测出 {job['source_metrics']['total_spoken_chars']} 字 + 未锁定定妆照成功拦截 + 全部锁定后产出完整 ZIP（含 {len(jpg_files)} 张Nano Banana真图与必传垫图CSV）"
         )
+
+        # 验证可灵标准库 HS256 JWT 签发与签名正确性（支持 AK+SK、AK:SK 与中转单 Key）
+        import base64
+        import hashlib
+        import hmac
+
+        jwt_tok = wb_srv.make_kling_bearer_token("test_ak_123", "test_sk_secret")
+        parts = jwt_tok.split(".")
+        assert_true(len(parts) == 3, f"可灵 JWT 格式错误: {jwt_tok}")
+        pad = lambda s: s + "=" * (-len(s) % 4)
+        hdr = json.loads(base64.urlsafe_b64decode(pad(parts[0])).decode("utf-8"))
+        pay = json.loads(base64.urlsafe_b64decode(pad(parts[1])).decode("utf-8"))
+        assert_true(hdr["alg"] == "HS256" and pay["iss"] == "test_ak_123", f"JWT 内容异常: {hdr} {pay}")
+        expected_sig = wb_srv._b64url(
+            hmac.new(b"test_sk_secret", f"{parts[0]}.{parts[1]}".encode("ascii"), hashlib.sha256).digest()
+        )
+        assert_true(hmac.compare_digest(parts[2], expected_sig), "可灵 HS256 JWT 验签不通过！")
+        assert_true(wb_srv.make_kling_bearer_token("test_ak_123:test_sk_secret").count(".") == 2, "AK:SK 拆分失败")
+        assert_true(wb_srv.make_kling_bearer_token("sk-proxy-only") == "sk-proxy-only", "中转单 Key 透传失败")
+        print("[PASS] 7. 可灵 Kling AI 原生 HS256 JWT 鉴权签发与双模式兼容校验通过")
     finally:
         if jdir.exists():
             shutil.rmtree(jdir, ignore_errors=True)

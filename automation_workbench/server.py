@@ -14,6 +14,8 @@ from __future__ import annotations
 
 import argparse
 import base64
+import hashlib
+import hmac
 import html
 import json
 import os
@@ -21,6 +23,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import textwrap
 import threading
 import time
@@ -89,11 +92,47 @@ def curl_request_json(method: str, url: str, headers: dict[str, str], payload: d
         cfg_lines.append(f'header = "{k}: {safe_v}"')
     cfg = "\n".join(cfg_lines) + "\n"
     cmd = ["curl", "-sS", "--noproxy", "*", "--max-time", str(timeout), "-X", method, "-K", "-"]
-    if payload is not None:
-        cmd.extend(["-d", json.dumps(payload, ensure_ascii=False)])
-    cmd.append(url)
-    proc = subprocess.run(cmd, input=cfg, capture_output=True, text=True, check=True)
-    return json.loads(proc.stdout)
+    tmp_path: str | None = None
+    try:
+        if payload is not None:
+            raw_bytes = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+            with tempfile.NamedTemporaryFile(mode="wb", suffix=".json", delete=False) as tf:
+                tf.write(raw_bytes)
+                tmp_path = tf.name
+            cmd.extend(["--data-binary", f"@{tmp_path}"])
+        cmd.append(url)
+        proc = subprocess.run(cmd, input=cfg, capture_output=True, text=True, check=True)
+        return json.loads(proc.stdout)
+    finally:
+        if tmp_path and os.path.exists(tmp_path):
+            try:
+                os.unlink(tmp_path)
+            except OSError:
+                pass
+
+
+def _b64url(data: bytes) -> str:
+    return base64.urlsafe_b64encode(data).rstrip(b"=").decode("ascii")
+
+
+def make_kling_bearer_token(ak: str, sk: str = "") -> str:
+    ak_clean = (ak or "").strip()
+    sk_clean = (sk or "").strip()
+    if not sk_clean and ":" in ak_clean:
+        ak_clean, sk_clean = [p.strip() for p in ak_clean.split(":", 1)]
+    elif not sk_clean and "|" in ak_clean:
+        ak_clean, sk_clean = [p.strip() for p in ak_clean.split("|", 1)]
+    if not sk_clean:
+        return ak_clean
+
+    now = int(time.time())
+    hdr_b64 = _b64url(json.dumps({"alg": "HS256", "typ": "JWT"}, separators=(",", ":")).encode("utf-8"))
+    pay_b64 = _b64url(
+        json.dumps({"iss": ak_clean, "exp": now + 1800, "nbf": now - 5}, separators=(",", ":")).encode("utf-8")
+    )
+    signing_input = f"{hdr_b64}.{pay_b64}".encode("ascii")
+    sig_b64 = _b64url(hmac.new(sk_clean.encode("utf-8"), signing_input, hashlib.sha256).digest())
+    return f"{hdr_b64}.{pay_b64}.{sig_b64}"
 
 
 def curl_post_json(url: str, headers: dict[str, str], payload: dict, timeout: int = 90) -> dict:
@@ -808,13 +847,16 @@ def studio_demo_video_submit(body: dict) -> dict:
         raise GateBlockedError("请先锁定全部定妆照并生成投喂包，再试跑单镜视频 Demo。")
 
     block_id = (body.get("block_id") or "").strip()
-    provider = (body.get("video_provider") or "zhipu_cogvideox").strip()
+    provider = (body.get("video_provider") or "kling").strip()
     api_key = (body.get("video_api_key") or "").strip()
+    secret_key = (body.get("video_secret_key") or "").strip()
+    video_base = (body.get("video_base_url") or "https://api-beijing.klingai.com").rstrip("/")
     video_model = (body.get("video_model") or "").strip()
+    video_duration = str(body.get("video_duration") or "5").strip()
     pub_base = (body.get("public_base_url") or "https://13-55-133-89.sslip.io/drama-api").rstrip("/")
 
     if not api_key:
-        raise ValueError("请先在右上角「🔑 填入 API Key」里填写便宜视频模型的体验 Key（支持智谱 CogVideoX-Flash / 火山 Seedance Lite / 硅基流动 Wan2.1）。")
+        raise ValueError("请先在右上角「🔑 填入 API Key」里填写可灵（AccessKey/SecretKey）或其他视频模型 Key。")
 
     blocks = json.loads((jdir / "compiled" / "segments_15s.json").read_text(encoding="utf-8"))
     blk = next((b for b in blocks if b.get("block_id") == block_id), None)
@@ -822,13 +864,82 @@ def studio_demo_video_submit(body: dict) -> dict:
         raise ValueError(f"未找到分镜序号: {block_id}")
 
     ref_files = blk.get("required_reference_files") or []
-    ref_file = ref_files[0] if ref_files else ""
-    ref_path = jdir / "assets" / Path(ref_file).name
-    if not ref_file or not ref_path.exists() or ref_path.suffix.lower() == ".svg":
-        raise ValueError("该镜主角色还是 SVG 规格卡！视频模型仅支持真实 .jpg/.png 定妆照（本系统案例一角色已内置 Nano Banana .jpg 真图）。")
+    real_ref_paths: list[Path] = []
+    for rf in ref_files:
+        rp = jdir / "assets" / Path(rf).name
+        if rp.exists() and rp.suffix.lower() in (".jpg", ".jpeg", ".png", ".webp"):
+            real_ref_paths.append(rp)
+    if not real_ref_paths:
+        raise ValueError("该镜主角色与场景还是 SVG 规格卡！视频模型仅支持真实 .jpg/.png 定妆照（案例一角色与场景均已内置 Nano Banana .jpg 真图）。")
 
+    ref_file = real_ref_paths[0].name
     image_url = f"{pub_base}/api/studio/asset-file?job={urllib.parse.quote(job_meta['job_id'])}&file={urllib.parse.quote(ref_file)}"
     prompt_text = f"{blk.get('motion_timeline', '')}；场景：{blk.get('scene_header', '')}；写实微短剧质感，人物面部与服装严格保持参考图一致。".strip()[:480]
+
+    if provider == "kling":
+        token = make_kling_bearer_token(api_key, secret_key)
+        m = video_model or "kling-v1-6"
+        b64_imgs = [base64.b64encode(p.read_bytes()).decode("ascii") for p in real_ref_paths[:4]]
+        base_candidates = []
+        for b_url in [video_base, "https://api-beijing.klingai.com", "https://api-singapore.klingai.com", "https://api.klingai.com"]:
+            bc = b_url.rstrip("/")
+            if bc and bc not in base_candidates:
+                base_candidates.append(bc)
+
+        use_multi = len(b64_imgs) >= 2 and m == "kling-v1-6"
+        attempts: list[tuple[str, dict]] = []
+        if use_multi:
+            attempts.append(
+                (
+                    "/v1/videos/multi-image2video",
+                    {
+                        "model_name": m,
+                        "image_list": [{"image": img_b64} for img_b64 in b64_imgs],
+                        "prompt": prompt_text,
+                        "negative_prompt": "blurry, distorted face, extra limbs, watermark, text overlay",
+                        "mode": "std",
+                        "aspect_ratio": "9:16",
+                        "duration": video_duration,
+                    },
+                )
+            )
+        attempts.append(
+            (
+                "/v1/videos/image2video",
+                {
+                    "model_name": m,
+                    "image": b64_imgs[0],
+                    "prompt": prompt_text,
+                    "negative_prompt": "blurry, distorted face, extra limbs, watermark, text overlay",
+                    "mode": "std",
+                    "duration": video_duration,
+                },
+            )
+        )
+
+        last_err = ""
+        for base_try in base_candidates:
+            for path_try, payload_try in attempts:
+                try:
+                    resp = curl_post_json(
+                        f"{base_try}{path_try}",
+                        {"Authorization": f"Bearer {token}", "Content-Type": "application/json"},
+                        payload_try,
+                        timeout=90,
+                    )
+                    if resp.get("code") == 0 and (resp.get("data") or {}).get("task_id"):
+                        return {
+                            "provider": "kling",
+                            "model": m,
+                            "task_id": resp["data"]["task_id"],
+                            "kling_base_url": base_try,
+                            "kling_task_path": path_try,
+                            "reference_image_url": image_url,
+                        }
+                    last_err = f"{base_try}{path_try} -> code={resp.get('code')} msg={resp.get('message') or resp}"
+                except Exception as exc:
+                    last_err = f"{base_try}{path_try} -> {exc}"
+        raise RuntimeError(f"可灵任务提交失败（{last_err}）")
 
     if provider == "zhipu_cogvideox":
         m = video_model or "cogvideox-flash"
@@ -879,11 +990,33 @@ def studio_demo_video_submit(body: dict) -> dict:
 
 
 def studio_demo_video_poll(body: dict) -> dict:
-    provider = (body.get("video_provider") or "zhipu_cogvideox").strip()
+    provider = (body.get("video_provider") or "kling").strip()
     task_id = (body.get("task_id") or "").strip()
     api_key = (body.get("video_api_key") or "").strip()
+    secret_key = (body.get("video_secret_key") or "").strip()
     if not task_id or not api_key:
         raise ValueError("缺少 task_id 或 video_api_key")
+
+    if provider == "kling":
+        k_base = (body.get("kling_base_url") or body.get("video_base_url") or "https://api-beijing.klingai.com").rstrip("/")
+        k_path = (body.get("kling_task_path") or "/v1/videos/image2video").rstrip("/")
+        token = make_kling_bearer_token(api_key, secret_key)
+        resp = curl_request_json(
+            "GET",
+            f"{k_base}{k_path}/{urllib.parse.quote(task_id)}",
+            {"Authorization": f"Bearer {token}", "Content-Type": "application/json"},
+            timeout=30,
+        )
+        if resp.get("code") not in (0, None):
+            return {"status": "FAILED", "error": str(resp.get("message") or resp), "raw": resp}
+        data = resp.get("data") or {}
+        st = str(data.get("task_status") or "processing").lower()
+        if st in ("succeed", "succeeded", "success"):
+            vurl = (((data.get("task_result") or {}).get("videos") or [{}])[0]).get("url", "")
+            return {"status": "SUCCEEDED", "video_url": vurl, "raw": resp}
+        if st in ("failed", "fail"):
+            return {"status": "FAILED", "error": str(data.get("task_status_msg") or resp), "raw": resp}
+        return {"status": "PROCESSING", "raw": resp}
 
     if provider == "zhipu_cogvideox":
         resp = curl_request_json(

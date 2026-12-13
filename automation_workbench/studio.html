@@ -399,20 +399,34 @@
           </div>
         </div>
         <div style="border-top:1px dashed var(--border);padding-top:10px;margin-top:4px;">
-          <label>🎥 便宜视频模型 Demo Key（选填，用于第四步「单镜试跑 MP4」防全剧烧钱）</label>
-          <div class="form-grid" style="margin-bottom:6px;">
+          <label>🎬 视频模型 API（第四步「单镜试跑 MP4」用，首推可灵多图锁脸 9:16）</label>
+          <div class="form-grid" style="margin-bottom:8px;">
             <div>
               <select id="cfgVidProvider" onchange="onVidProviderChange()">
+                <option value="kling">🎬 可灵 Kling AI（官方 AK+SK / 中转 Key · 多图锁脸 9:16）</option>
                 <option value="zhipu_cogvideox">智谱 CogVideoX-Flash（有免费/极低价体验额度）</option>
                 <option value="volc_seedance">火山方舟 Seedance Lite（约0.5元/条）</option>
                 <option value="siliconflow_wan">硅基流动 Wan2.1-14B（开源万相低价）</option>
               </select>
             </div>
             <div>
-              <input type="text" id="cfgVidModel" value="cogvideox-flash" placeholder="视频模型 Model ID" />
+              <input type="text" id="cfgVidModel" value="kling-v1-6" placeholder="视频模型 Model ID" />
             </div>
           </div>
-          <input type="password" id="cfgVidKey" placeholder="填入对应平台 API Key，即可在第四步单镜点出 MP4 Demo" />
+          <div class="form-grid" style="margin-bottom:6px;">
+            <div>
+              <label>AccessKey (AK) 或第三方单 Key</label>
+              <input type="password" id="cfgVidKey" placeholder="可灵 AccessKey 或 sk-..." />
+            </div>
+            <div id="klingSecretWrap">
+              <label>SecretKey (SK)（可灵官方必填；单 Key 中转留空）</label>
+              <input type="password" id="cfgVidSecret" placeholder="可灵 SecretKey" />
+            </div>
+          </div>
+          <div id="klingBaseWrap">
+            <label>可灵接口域名（国内/国际版自动容错，默认北京开放平台）</label>
+            <input type="text" id="cfgVidBase" value="https://api-beijing.klingai.com" placeholder="https://api-beijing.klingai.com" />
+          </div>
         </div>
       </div>
       <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:18px;">
@@ -463,20 +477,30 @@
       document.getElementById('cfgImgProvider').value = cfg.image_provider || 'google_nano_banana';
       document.getElementById('cfgImgBase').value = cfg.image_base_url || 'https://generativelanguage.googleapis.com/v1beta';
       document.getElementById('cfgImgModel').value = cfg.image_model || 'gemini-2.5-flash-image';
-      document.getElementById('cfgVidProvider').value = cfg.video_provider || 'zhipu_cogvideox';
-      document.getElementById('cfgVidModel').value = cfg.video_model || 'cogvideox-flash';
+      document.getElementById('cfgVidProvider').value = cfg.video_provider || 'kling';
+      document.getElementById('cfgVidModel').value = cfg.video_model || 'kling-v1-6';
       document.getElementById('cfgVidKey').value = cfg.video_api_key || '';
+      document.getElementById('cfgVidSecret').value = cfg.video_secret_key || '';
+      document.getElementById('cfgVidBase').value = cfg.video_base_url || 'https://api-beijing.klingai.com';
+      toggleKlingFields();
       document.getElementById('keyModal').classList.remove('hidden');
     }
     function closeKeyModal() { document.getElementById('keyModal').classList.add('hidden'); }
+    function toggleKlingFields() {
+      const isKling = document.getElementById('cfgVidProvider').value === 'kling';
+      document.getElementById('klingSecretWrap').classList.toggle('hidden', !isKling);
+      document.getElementById('klingBaseWrap').classList.toggle('hidden', !isKling);
+    }
     function onVidProviderChange() {
       const vp = document.getElementById('cfgVidProvider').value;
       const map = {
+        kling: 'kling-v1-6',
         zhipu_cogvideox: 'cogvideox-flash',
         volc_seedance: 'doubao-seedance-1-0-lite-i2v-250428',
         siliconflow_wan: 'Wan-AI/Wan2.1-I2V-14B-720P',
       };
       document.getElementById('cfgVidModel').value = map[vp] || '';
+      toggleKlingFields();
     }
     function applyPreset(p) {
       if (p === 'banana') {
@@ -514,6 +538,8 @@
         video_provider: document.getElementById('cfgVidProvider').value,
         video_model: document.getElementById('cfgVidModel').value.trim(),
         video_api_key: document.getElementById('cfgVidKey').value.trim(),
+        video_secret_key: document.getElementById('cfgVidSecret').value.trim(),
+        video_base_url: document.getElementById('cfgVidBase').value.trim(),
       };
       localStorage.setItem('drama_studio_keys', JSON.stringify(cfg));
       refreshKeyBadge();
@@ -884,31 +910,40 @@
     async function runDemoVideo(blockId, idx) {
       const cfg = getKeysConfig();
       if (!cfg.video_api_key) {
-        showToast('请先填入便宜视频模型 Key（智谱 CogVideoX-Flash 有免费体验额度）', true);
+        showToast('请先填入可灵 AccessKey + SecretKey（或第三方单 Key）', true);
         openKeyModal();
         return;
       }
       const btn = document.getElementById('btnDemo_' + idx);
       const box = document.getElementById('vidResult_' + idx);
       btn.disabled = true;
-      box.textContent = '⏳ 正在提交该镜定妆真图 + 15秒动作到视频模型...';
+      box.textContent = '⏳ 正在提交该镜 Nano Banana 定妆真图 + 15秒动作到视频模型...';
       try {
         const pubBase = window.location.origin + API_BASE;
         const sub = await apiPost('/api/studio/demo-video-submit', {
           job_id: currentJob.job_id,
           block_id: blockId,
-          video_provider: cfg.video_provider || 'zhipu_cogvideox',
+          video_provider: cfg.video_provider || 'kling',
           video_model: cfg.video_model || '',
           video_api_key: cfg.video_api_key,
+          video_secret_key: cfg.video_secret_key || '',
+          video_base_url: cfg.video_base_url || '',
           public_base_url: pubBase,
         });
-        box.textContent = `⏳ 已提交 (${sub.model})，任务ID: ${sub.task_id}，等待成片...`;
-        for (let t = 0; t < 45; t++) {
-          await new Promise(r => setTimeout(r, 4000));
+        const tStart = Date.now();
+        box.textContent = `⏳ 已提交 (${sub.model} · 任务ID ${sub.task_id})，等待成片...`;
+        for (let t = 0; t < 90; t++) {
+          await new Promise(r => setTimeout(r, 5000));
+          const elapsed = Math.round((Date.now() - tStart) / 1000);
+          box.textContent = `⏳ 视频模型正在合成 9:16 锁脸镜头（已等待 ${elapsed} 秒，通常需 60~150 秒）...`;
           const st = await apiPost('/api/studio/demo-video-poll', {
             video_provider: sub.provider,
             task_id: sub.task_id,
             video_api_key: cfg.video_api_key,
+            video_secret_key: cfg.video_secret_key || '',
+            video_base_url: cfg.video_base_url || '',
+            kling_base_url: sub.kling_base_url || '',
+            kling_task_path: sub.kling_task_path || '',
           });
           if (st.status === 'SUCCEEDED' && st.video_url) {
             box.innerHTML = `<div style="color:#34d399;font-weight:700;margin-bottom:4px;">✅ Demo 生成完成！</div><video controls autoplay loop style="width:240px;border-radius:8px;border:1px solid var(--border);" src="${st.video_url}"></video><br><a href="${st.video_url}" target="_blank" style="color:#60a5fa;">⬇️ 打开/下载 MP4 成片</a>`;
